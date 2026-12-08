@@ -1,4 +1,4 @@
-# robots.txt — SKB25 (skb25.my.id)
+# robots.txt — SKB 25 (skb25.my.id)
 # Halaman publik boleh dibaca crawler AI maupun mesin pencari.
 # Halaman yang butuh login tetap tertutup.
 

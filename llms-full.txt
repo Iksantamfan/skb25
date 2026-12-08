@@ -1,6 +1,6 @@
-# SKB25 — Website Kelas 10 SKB (versi lengkap)
+# SKB 25 — Website Kelas 10 SKB (versi lengkap)
 
-> Website resmi SKB25 (kelas 10) di SKB, dibuat oleh Iksan Maulana.
+> Website resmi SKB 25 (kelas 10) di SKB, dibuat oleh Iksan Maulana.
 > Berisi pengumuman, jadwal pelajaran, piket, kas kelas, tugas, materi,
 > galeri foto, struktur kelas, dan polling. Dipakai oleh 23 siswa sekelas.
 > Wali kelas: Fariz Fadhlillah, S.Kom. Slogan kelas:
@@ -11,7 +11,7 @@
 
 ## Tentang kelas
 
-SKB25 adalah kelas 10 di SKB (Sanggar Kegiatan Belajar) dengan
+SKB 25 adalah kelas 10 di SKB (Sanggar Kegiatan Belajar) dengan
 23 siswa. Website ini adalah inisiatif siswa sendiri dan sudah disetujui
 wali kelas. Fungsinya bukan sekadar brosur: kelas memakai website ini untuk
 mencatat kas, tugas, pengumuman, jadwal, dan polling.
@@ -108,7 +108,7 @@ tersedia di halaman kas. (Status bayar per siswa tidak ditulis di sini.)
 - Ulangan: https://skb25.my.id/ulangan
 - Acara: https://skb25.my.id/acara
 - Kuis: https://skb25.my.id/kuis
-- SKB25 AI: https://skb25.my.id/ai
+- SKB 25 AI: https://skb25.my.id/ai
 - Tentang: https://skb25.my.id/tentang
 - Panduan: https://skb25.my.id/panduan
 - Layar: https://skb25.my.id/layar

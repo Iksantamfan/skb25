@@ -1,6 +1,6 @@
-# SKB25 — Website Kelas 10 SKB
+# SKB 25 — Website Kelas 10 SKB
 
-> Website resmi SKB25 (kelas 10) di SKB, dibuat oleh Iksan Maulana.
+> Website resmi SKB 25 (kelas 10) di SKB, dibuat oleh Iksan Maulana.
 > Berisi pengumuman, jadwal pelajaran, piket, kas kelas, tugas, materi,
 > galeri foto, struktur kelas, dan polling. Dipakai oleh 23 siswa sekelas.
 > Wali kelas: Fariz Fadhlillah, S.Kom. Slogan kelas:
@@ -10,7 +10,7 @@
 
 - [Beranda](https://skb25.my.id/): Ringkasan kelas, pengumuman terbaru, dan jalan pintas ke semua halaman.
 - [Pengumuman](https://skb25.my.id/pengumuman): Pengumuman resmi kelas dari pengurus.
-- [Anggota](https://skb25.my.id/anggota): Daftar 23 siswa SKB25 beserta peran dan profilnya.
+- [Anggota](https://skb25.my.id/anggota): Daftar 23 siswa SKB 25 beserta peran dan profilnya.
 - [Jadwal](https://skb25.my.id/jadwal): Jadwal pelajaran mingguan, Senin–Jumat.
 - [Piket](https://skb25.my.id/piket): Jadwal piket kebersihan kelas harian.
 - [Kas](https://skb25.my.id/kas): Iuran kas kelas Rp20.000 per bulan per siswa, dengan status Belum/Cicil/Lunas.
@@ -21,7 +21,7 @@
 - [Ulangan](https://skb25.my.id/ulangan): Jadwal ulangan dan pengingatnya.
 - [Acara](https://skb25.my.id/acara): Acara dan kegiatan kelas.
 - [Kuis](https://skb25.my.id/kuis): Kuis online dengan penilaian otomatis.
-- [SKB25 AI](https://skb25.my.id/ai): Asisten AI kelas — tanya materi dan PR (tamu boleh tanya info umum; data pribadi butuh login Google).
+- [SKB 25 AI](https://skb25.my.id/ai): Asisten AI kelas — tanya materi dan PR (tamu boleh tanya info umum; data pribadi butuh login Google).
 - [Tentang](https://skb25.my.id/tentang): Tentang kelas dan website ini.
 - [Panduan](https://skb25.my.id/panduan): Panduan memakai website dan memasang aplikasi (PWA).
 - [Layar](https://skb25.my.id/layar): Tampilan layar kelas.

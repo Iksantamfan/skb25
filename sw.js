@@ -1,4 +1,4 @@
-// Service worker SKB25: bikin website bisa di-install (PWA) + notifikasi push.
+// Service worker SKB 25: bikin website bisa di-install (PWA) + notifikasi push.
 //
 // - Navigasi: network-first, jatuh ke cache '/' kalau offline.
 // - Aset /assets/* (nama file ber-hash): cache-first.
@@ -71,7 +71,7 @@ self.addEventListener('fetch', (event) => {
 })
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'SKB25', body: 'Ada info baru di website kelas.', url: '/' }
+  let data = { title: 'SKB 25', body: 'Ada info baru di website kelas.', url: '/' }
   try {
     if (event.data) {
       const parsed = event.data.json()

@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migrasi SQL - Website SKB25</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 14px; line-height: 1.5; color: #94a3b8; margin: 0 0 12px; }
+  ol { font-size: 14px; line-height: 1.7; color: #cbd5e1; margin: 0 0 16px; padding-left: 20px; }
+  button { display: block; width: 100%; padding: 16px; font-size: 18px; font-weight: 700; color: #fff; background: #059669; border: none; border-radius: 12px; margin-bottom: 12px; cursor: pointer; }
+  button:active { transform: scale(0.98); }
+  #status { text-align: center; font-weight: 700; min-height: 24px; color: #34d399; }
+  pre { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; font-size: 11px; line-height: 1.5; overflow: auto; white-space: pre; color: #e2e8f0; }
+</style>
+</head>
+<body>
+<h1>Migrasi SQL — Website SKB25</h1>
+<p>File ini berisi 891 baris SQL untuk membuat 13 tabel, aturan role, dan data awal kelas (23 anggota, jadwal pelajaran, jadwal piket, struktur, ulangan B. Indo).</p>
+<ol>
+  <li>Tap tombol <b>SALIN SEMUA SQL</b> di bawah.</li>
+  <li>Buka <b>supabase.com</b> → pilih project → menu <b>SQL Editor</b> → <b>New query</b>.</li>
+  <li>Tempel (paste) → tap <b>Run</b>.</li>
+  <li>Kalau sukses atau ada error, screenshot dan kirim ke Mulyono.</li>
+</ol>
+<button id="copyBtn" onclick="salin()">SALIN SEMUA SQL</button>
+<div id="status"></div>
+<pre id="sql">-- ============================================================================
+-- 001_schema.sql
+-- Skema Supabase untuk Website SKB25 PKBM.
+-- Jalankan file ini satu kali di SQL Editor Supabase (dashboard).
+-- Urutan isi file: ekstensi, tabel, index, fungsi helper, trigger,
+-- RLS dan policy, bucket Storage, lalu seed data contoh di bagian akhir.
+-- Tidak ada API key, token, atau password di file ini.
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- Ekstensi
+-- pgcrypto menyediakan gen_random_uuid() untuk id default.
+-- ----------------------------------------------------------------------------
+create extension if not exists pgcrypto;
+
+-- ============================================================================
+-- BAGIAN 1: TABEL
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- profiles: data anggota kelas.
+-- Alasan profiles.id TANPA foreign key ke auth.users:
+-- seed harus bisa jalan sebelum akun Auth dibuat. Baris seed dibuat dulu
+-- dengan UUID tetap, lalu akun Auth pertama ditautkan belakangan dengan
+-- UPDATE profiles SET id = &#x27;&lt;id user auth&gt;&#x27; WHERE nama = &#x27;...&#x27;.
+-- Semua FK lain ke profiles memakai ON UPDATE CASCADE ON DELETE SET NULL,
+-- supaya id profile bisa diganti ke id Auth tanpa menghapus data terkait.
+-- Pengecualian: user_roles memakai RESTRICT agar role tidak hilang diam-diam
+-- saat sebuah profile dihapus.
+-- ----------------------------------------------------------------------------
+create table if not exists public.profiles (
+  id uuid primary key default gen_random_uuid(),
+  nama text not null,
+  jabatan text,
+  foto_url text,
+  no_hp text,
+  created_at timestamptz not null default now()
+);
+
+-- ----------------------------------------------------------------------------
+-- user_roles: satu user bisa punya lebih dari satu role.
+-- Role yang dikenal: admin, ketua, sekretaris, bendahara, anggota.
+-- ----------------------------------------------------------------------------
+create table if not exists public.user_roles (
+  user_id uuid not null references public.profiles (id)
+    on update cascade on delete restrict,
+  role text not null check (role in (&#x27;admin&#x27;, &#x27;ketua&#x27;, &#x27;sekretaris&#x27;, &#x27;bendahara&#x27;, &#x27;anggota&#x27;)),
+  unique (user_id, role)
+);
+
+-- ----------------------------------------------------------------------------
+-- pengumuman: pengumuman kelas, bisa dipin (pinned) ke atas.
+-- ----------------------------------------------------------------------------
+create table if not exists public.pengumuman (
+  id uuid primary key default gen_random_uuid(),
+  judul text not null,
+  isi text not null,
+  pinned boolean not null default false,
+  created_at timestamptz not null default now(),
+  created_by uuid references public.profiles (id)
+    on update cascade on delete set null
+);
+
+-- ----------------------------------------------------------------------------
+-- jadwal_pelajaran: hari 1 = Senin sampai 5 = Jumat.
+-- ----------------------------------------------------------------------------
+create table if not exists public.jadwal_pelajaran (
+  id uuid primary key default gen_random_uuid(),
+  hari int not null check (hari between 1 and 5),
+  jam_mulai time not null,
+  jam_selesai time not null,
+  mapel text not null,
+  guru text
+);
+
+-- ----------------------------------------------------------------------------
+-- materi: jenis &#x27;file&#x27; (file_url, dari bucket Storage materi)
+-- atau &#x27;link&#x27; (link_url).
+-- ----------------------------------------------------------------------------
+create table if not exists public.materi (
+  id uuid primary key default gen_random_uuid(),
+  mapel text not null,
+  judul text not null,
+  jenis text not null check (jenis in (&#x27;file&#x27;, &#x27;link&#x27;)),
+  file_url text,
+  link_url text,
+  created_at timestamptz not null default now(),
+  created_by uuid references public.profiles (id)
+    on update cascade on delete set null
+);
+
+-- ----------------------------------------------------------------------------
+-- tugas: tugas kelas dengan deadline.
+-- ----------------------------------------------------------------------------
+create table if not exists public.tugas (
+  id uuid primary key default gen_random_uuid(),
+  judul text not null,
+  mapel text not null,
+  deskripsi text,
+  deadline timestamptz not null,
+  created_at timestamptz not null default now(),
+  created_by uuid references public.profiles (id)
+    on update cascade on delete set null
+);
+
+-- ----------------------------------------------------------------------------
+-- tugas_selesai: penanda tugas selesai per user.
+-- user_id memakai SET NULL mengikuti aturan umum file ini, walau secara
+-- praktik baris ini biasanya dihapus bersama tugasnya (lihat FK tugas_id).
+-- ----------------------------------------------------------------------------
+create table if not exists public.tugas_selesai (
+  tugas_id uuid not null references public.tugas (id)
+    on update cascade on delete cascade,
+  user_id uuid references public.profiles (id)
+    on update cascade on delete set null,
+  selesai_at timestamptz not null default now(),
+  unique (tugas_id, user_id)
+);
+
+-- ----------------------------------------------------------------------------
+-- piket: jadwal piket, hari 1 = Senin sampai 5 = Jumat.
+-- ----------------------------------------------------------------------------
+create table if not exists public.piket (
+  id uuid primary key default gen_random_uuid(),
+  hari int not null check (hari between 1 and 5),
+  anggota_id uuid references public.profiles (id)
+    on update cascade on delete set null
+);
+
+-- ----------------------------------------------------------------------------
+-- kas_transaksi: arus kas. jenis &#x27;masuk&#x27; atau &#x27;keluar&#x27;, jumlah dalam rupiah.
+-- ----------------------------------------------------------------------------
+create table if not exists public.kas_transaksi (
+  id uuid primary key default gen_random_uuid(),
+  jenis text not null check (jenis in (&#x27;masuk&#x27;, &#x27;keluar&#x27;)),
+  jumlah int not null check (jumlah &gt; 0),
+  keterangan text,
+  tanggal date not null,
+  created_at timestamptz not null default now(),
+  created_by uuid references public.profiles (id)
+    on update cascade on delete set null
+);
+
+-- ----------------------------------------------------------------------------
+-- kas_iuran: iuran bulanan per anggota. bulan ditulis &#x27;YYYY-MM&#x27;, contoh &#x27;2026-11&#x27;.
+-- ----------------------------------------------------------------------------
+create table if not exists public.kas_iuran (
+  id uuid primary key default gen_random_uuid(),
+  anggota_id uuid references public.profiles (id)
+    on update cascade on delete set null,
+  bulan text not null,
+  jumlah int not null check (jumlah &gt; 0),
+  status text not null check (status in (&#x27;lunas&#x27;, &#x27;belum&#x27;)),
+  unique (anggota_id, bulan)
+);
+
+-- ----------------------------------------------------------------------------
+-- kas_log: jejak perubahan kas. Ditulis otomatis oleh trigger, bukan oleh user.
+-- ----------------------------------------------------------------------------
+create table if not exists public.kas_log (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references public.profiles (id)
+    on update cascade on delete set null,
+  aksi text not null,
+  detail text,
+  created_at timestamptz not null default now()
+);
+
+-- ----------------------------------------------------------------------------
+-- ulangan: jadwal ulangan dan ujian, dipakai halaman countdown.
+-- ----------------------------------------------------------------------------
+create table if not exists public.ulangan (
+  id uuid primary key default gen_random_uuid(),
+  mapel text not null,
+  judul text not null,
+  tanggal timestamptz not null,
+  keterangan text
+);
+
+-- ----------------------------------------------------------------------------
+-- struktur: struktur organisasi kelas. parent_id menunjuk ke jabatan di atasnya.
+-- ----------------------------------------------------------------------------
+create table if not exists public.struktur (
+  id uuid primary key default gen_random_uuid(),
+  nama text not null,
+  jabatan text not null,
+  parent_id uuid references public.struktur (id)
+    on update cascade on delete set null,
+  deskripsi text,
+  urutan int not null default 0
+);
+
+-- ============================================================================
+-- BAGIAN 2: INDEX
+-- Index pada kolom yang sering difilter atau diurutkan.
+-- ============================================================================
+create index if not exists idx_pengumuman_created_at
+  on public.pengumuman (created_at desc);
+create index if not exists idx_jadwal_hari
+  on public.jadwal_pelajaran (hari, jam_mulai);
+create index if not exists idx_materi_created_at
+  on public.materi (created_at desc);
+create index if not exists idx_tugas_deadline
+  on public.tugas (deadline);
+create index if not exists idx_tugas_selesai_tugas
+  on public.tugas_selesai (tugas_id);
+create index if not exists idx_tugas_selesai_user
+  on public.tugas_selesai (user_id);
+create index if not exists idx_piket_hari
+  on public.piket (hari);
+create index if not exists idx_kas_transaksi_tanggal
+  on public.kas_transaksi (tanggal desc);
+create index if not exists idx_kas_iuran_bulan
+  on public.kas_iuran (bulan);
+create index if not exists idx_kas_log_created_at
+  on public.kas_log (created_at desc);
+create index if not exists idx_ulangan_tanggal
+  on public.ulangan (tanggal);
+create index if not exists idx_struktur_parent
+  on public.struktur (parent_id);
+
+-- ============================================================================
+-- BAGIAN 3: FUNGSI HELPER ROLE
+-- SECURITY DEFINER supaya fungsi bisa membaca user_roles tanpa terhalang RLS
+-- (policy di bawah memanggil fungsi ini, jadi fungsi tidak boleh ikut RLS).
+-- ============================================================================
+
+-- has_role: true jika user yang sedang login punya role tersebut.
+create or replace function public.has_role(p_role text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.user_roles
+    where user_id = auth.uid()
+      and role = p_role
+  );
+$$;
+
+-- is_admin: jalan pintas untuk has_role(&#x27;admin&#x27;), dipakai di banyak policy.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.has_role(&#x27;admin&#x27;);
+$$;
+
+-- ============================================================================
+-- BAGIAN 4: TRIGGER
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- handle_new_user: saat akun baru dibuat di Auth (auth.users),
+-- buat baris profiles-nya otomatis. Nama diambil dari metadata &#x27;nama&#x27;,
+-- kalau kosong pakai email. ON CONFLICT DO NOTHING supaya tidak bentrok
+-- dengan baris seed yang id-nya nanti ditautkan ke akun Auth.
+-- ----------------------------------------------------------------------------
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, nama, created_at)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data -&gt;&gt; &#x27;nama&#x27;, new.email, &#x27;Anggota Baru&#x27;),
+    now()
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ----------------------------------------------------------------------------
+-- log_kas_perubahan: setiap INSERT, UPDATE, atau DELETE di kas_transaksi
+-- dan kas_iuran, tulis satu baris ke kas_log. user_id diisi auth.uid()
+-- (bernilai NULL kalau perubahan dilakukan dari SQL Editor tanpa login).
+-- Fungsi ini SECURITY DEFINER supaya bisa menulis ke kas_log walau policy
+-- kas_log menolak insert langsung dari user biasa.
+-- ----------------------------------------------------------------------------
+create or replace function public.log_kas_perubahan()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_jenis text;
+  v_jumlah int;
+  v_aksi text;
+begin
+  if (tg_op = &#x27;DELETE&#x27;) then
+    v_aksi := &#x27;hapus&#x27;;
+    if (tg_table_name = &#x27;kas_transaksi&#x27;) then
+      v_jenis := old.jenis;
+    else
+      v_jenis := old.status;
+    end if;
+    v_jumlah := old.jumlah;
+  else
+    v_aksi := case when tg_op = &#x27;INSERT&#x27; then &#x27;tambah&#x27; else &#x27;ubah&#x27; end;
+    if (tg_table_name = &#x27;kas_transaksi&#x27;) then
+      v_jenis := new.jenis;
+    else
+      v_jenis := new.status;
+    end if;
+    v_jumlah := new.jumlah;
+  end if;
+
+  insert into public.kas_log (user_id, aksi, detail)
+  values (
+    auth.uid(),
+    tg_table_name || &#x27; &#x27; || v_aksi,
+    &#x27;Tabel &#x27; || tg_table_name || &#x27;, jenis &#x27; || v_jenis || &#x27;, jumlah Rp&#x27; || v_jumlah
+  );
+
+  return coalesce(new, old);
+end;
+$$;
+
+drop trigger if exists trg_kas_transaksi_log on public.kas_transaksi;
+create trigger trg_kas_transaksi_log
+  after insert or update or delete on public.kas_transaksi
+  for each row execute function public.log_kas_perubahan();
+
+drop trigger if exists trg_kas_iuran_log on public.kas_iuran;
+create trigger trg_kas_iuran_log
+  after insert or update or delete on public.kas_iuran
+  for each row execute function public.log_kas_perubahan();
+
+-- ============================================================================
+-- BAGIAN 5: ROW LEVEL SECURITY (RLS) DAN POLICY
+-- Matriks role dari CONTRACT.md:
+-- admin: semua. ketua: edit pengumuman, piket, ulangan, struktur.
+-- sekretaris: edit jadwal_pelajaran, tugas, materi, profiles, pengumuman.
+-- bendahara: edit kas_transaksi dan kas_iuran. anggota: hanya select.
+-- Pola per tabel: satu policy SELECT untuk semua user login, satu policy
+-- FOR ALL untuk admin, lalu policy INSERT, UPDATE, DELETE per role editor.
+-- Tanpa policy yang cocok, akses ditolak (default RLS).
+-- ============================================================================
+
+alter table public.profiles enable row level security;
+alter table public.user_roles enable row level security;
+alter table public.pengumuman enable row level security;
+alter table public.jadwal_pelajaran enable row level security;
+alter table public.materi enable row level security;
+alter table public.tugas enable row level security;
+alter table public.tugas_selesai enable row level security;
+alter table public.piket enable row level security;
+alter table public.kas_transaksi enable row level security;
+alter table public.kas_iuran enable row level security;
+alter table public.kas_log enable row level security;
+alter table public.ulangan enable row level security;
+alter table public.struktur enable row level security;
+
+-- ----------------------------------------------------------------------------
+-- profiles: semua user login boleh lihat. Sekretaris boleh kelola data anggota.
+-- ----------------------------------------------------------------------------
+create policy &quot;profiles select login&quot; on public.profiles
+  for select to authenticated using (true);
+create policy &quot;profiles semua admin&quot; on public.profiles
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;profiles insert sekretaris&quot; on public.profiles
+  for insert to authenticated with check (public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;profiles update sekretaris&quot; on public.profiles
+  for update to authenticated
+  using (public.has_role(&#x27;sekretaris&#x27;))
+  with check (public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;profiles delete sekretaris&quot; on public.profiles
+  for delete to authenticated using (public.has_role(&#x27;sekretaris&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- user_roles: user boleh lihat role miliknya sendiri, admin boleh lihat semua
+-- dan menjadi satu-satunya yang boleh mengubah role.
+-- ----------------------------------------------------------------------------
+create policy &quot;user_roles select sendiri atau admin&quot; on public.user_roles
+  for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+create policy &quot;user_roles semua admin&quot; on public.user_roles
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ----------------------------------------------------------------------------
+-- pengumuman: ketua dan sekretaris boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;pengumuman select login&quot; on public.pengumuman
+  for select to authenticated using (true);
+create policy &quot;pengumuman semua admin&quot; on public.pengumuman
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;pengumuman insert ketua sekretaris&quot; on public.pengumuman
+  for insert to authenticated
+  with check (public.has_role(&#x27;ketua&#x27;) or public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;pengumuman update ketua sekretaris&quot; on public.pengumuman
+  for update to authenticated
+  using (public.has_role(&#x27;ketua&#x27;) or public.has_role(&#x27;sekretaris&#x27;))
+  with check (public.has_role(&#x27;ketua&#x27;) or public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;pengumuman delete ketua sekretaris&quot; on public.pengumuman
+  for delete to authenticated
+  using (public.has_role(&#x27;ketua&#x27;) or public.has_role(&#x27;sekretaris&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- jadwal_pelajaran: sekretaris boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;jadwal select login&quot; on public.jadwal_pelajaran
+  for select to authenticated using (true);
+create policy &quot;jadwal semua admin&quot; on public.jadwal_pelajaran
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;jadwal insert sekretaris&quot; on public.jadwal_pelajaran
+  for insert to authenticated with check (public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;jadwal update sekretaris&quot; on public.jadwal_pelajaran
+  for update to authenticated
+  using (public.has_role(&#x27;sekretaris&#x27;))
+  with check (public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;jadwal delete sekretaris&quot; on public.jadwal_pelajaran
+  for delete to authenticated using (public.has_role(&#x27;sekretaris&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- materi: sekretaris boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;materi select login&quot; on public.materi
+  for select to authenticated using (true);
+create policy &quot;materi semua admin&quot; on public.materi
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;materi insert sekretaris&quot; on public.materi
+  for insert to authenticated with check (public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;materi update sekretaris&quot; on public.materi
+  for update to authenticated
+  using (public.has_role(&#x27;sekretaris&#x27;))
+  with check (public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;materi delete sekretaris&quot; on public.materi
+  for delete to authenticated using (public.has_role(&#x27;sekretaris&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- tugas: sekretaris boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;tugas select login&quot; on public.tugas
+  for select to authenticated using (true);
+create policy &quot;tugas semua admin&quot; on public.tugas
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;tugas insert sekretaris&quot; on public.tugas
+  for insert to authenticated with check (public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;tugas update sekretaris&quot; on public.tugas
+  for update to authenticated
+  using (public.has_role(&#x27;sekretaris&#x27;))
+  with check (public.has_role(&#x27;sekretaris&#x27;));
+create policy &quot;tugas delete sekretaris&quot; on public.tugas
+  for delete to authenticated using (public.has_role(&#x27;sekretaris&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- tugas_selesai: semua user login boleh lihat. Insert dan delete hanya untuk
+-- baris milik sendiri (user_id = auth.uid()). Admin boleh kelola semua.
+-- ----------------------------------------------------------------------------
+create policy &quot;tugas_selesai select login&quot; on public.tugas_selesai
+  for select to authenticated using (true);
+create policy &quot;tugas_selesai semua admin&quot; on public.tugas_selesai
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;tugas_selesai insert milik sendiri&quot; on public.tugas_selesai
+  for insert to authenticated with check (user_id = auth.uid());
+create policy &quot;tugas_selesai delete milik sendiri&quot; on public.tugas_selesai
+  for delete to authenticated using (user_id = auth.uid());
+
+-- ----------------------------------------------------------------------------
+-- piket: ketua boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;piket select login&quot; on public.piket
+  for select to authenticated using (true);
+create policy &quot;piket semua admin&quot; on public.piket
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;piket insert ketua&quot; on public.piket
+  for insert to authenticated with check (public.has_role(&#x27;ketua&#x27;));
+create policy &quot;piket update ketua&quot; on public.piket
+  for update to authenticated
+  using (public.has_role(&#x27;ketua&#x27;))
+  with check (public.has_role(&#x27;ketua&#x27;));
+create policy &quot;piket delete ketua&quot; on public.piket
+  for delete to authenticated using (public.has_role(&#x27;ketua&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- kas_transaksi: bendahara boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;kas_transaksi select login&quot; on public.kas_transaksi
+  for select to authenticated using (true);
+create policy &quot;kas_transaksi semua admin&quot; on public.kas_transaksi
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;kas_transaksi insert bendahara&quot; on public.kas_transaksi
+  for insert to authenticated with check (public.has_role(&#x27;bendahara&#x27;));
+create policy &quot;kas_transaksi update bendahara&quot; on public.kas_transaksi
+  for update to authenticated
+  using (public.has_role(&#x27;bendahara&#x27;))
+  with check (public.has_role(&#x27;bendahara&#x27;));
+create policy &quot;kas_transaksi delete bendahara&quot; on public.kas_transaksi
+  for delete to authenticated using (public.has_role(&#x27;bendahara&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- kas_iuran: bendahara boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;kas_iuran select login&quot; on public.kas_iuran
+  for select to authenticated using (true);
+create policy &quot;kas_iuran semua admin&quot; on public.kas_iuran
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;kas_iuran insert bendahara&quot; on public.kas_iuran
+  for insert to authenticated with check (public.has_role(&#x27;bendahara&#x27;));
+create policy &quot;kas_iuran update bendahara&quot; on public.kas_iuran
+  for update to authenticated
+  using (public.has_role(&#x27;bendahara&#x27;))
+  with check (public.has_role(&#x27;bendahara&#x27;));
+create policy &quot;kas_iuran delete bendahara&quot; on public.kas_iuran
+  for delete to authenticated using (public.has_role(&#x27;bendahara&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- kas_log: hanya admin boleh lihat. Insert langsung dari user selalu ditolak
+-- (WITH CHECK false); baris hanya ditulis oleh trigger log_kas_perubahan,
+-- yang berjalan sebagai SECURITY DEFINER dan tidak terhalang RLS.
+-- Tidak ada policy UPDATE atau DELETE, jadi tidak ada yang bisa mengubah log.
+-- ----------------------------------------------------------------------------
+create policy &quot;kas_log select admin&quot; on public.kas_log
+  for select to authenticated using (public.is_admin());
+create policy &quot;kas_log insert langsung ditolak&quot; on public.kas_log
+  for insert to authenticated with check (false);
+
+-- ----------------------------------------------------------------------------
+-- ulangan: ketua boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;ulangan select login&quot; on public.ulangan
+  for select to authenticated using (true);
+create policy &quot;ulangan semua admin&quot; on public.ulangan
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;ulangan insert ketua&quot; on public.ulangan
+  for insert to authenticated with check (public.has_role(&#x27;ketua&#x27;));
+create policy &quot;ulangan update ketua&quot; on public.ulangan
+  for update to authenticated
+  using (public.has_role(&#x27;ketua&#x27;))
+  with check (public.has_role(&#x27;ketua&#x27;));
+create policy &quot;ulangan delete ketua&quot; on public.ulangan
+  for delete to authenticated using (public.has_role(&#x27;ketua&#x27;));
+
+-- ----------------------------------------------------------------------------
+-- struktur: ketua boleh edit.
+-- ----------------------------------------------------------------------------
+create policy &quot;struktur select login&quot; on public.struktur
+  for select to authenticated using (true);
+create policy &quot;struktur semua admin&quot; on public.struktur
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy &quot;struktur insert ketua&quot; on public.struktur
+  for insert to authenticated with check (public.has_role(&#x27;ketua&#x27;));
+create policy &quot;struktur update ketua&quot; on public.struktur
+  for update to authenticated
+  using (public.has_role(&#x27;ketua&#x27;))
+  with check (public.has_role(&#x27;ketua&#x27;));
+create policy &quot;struktur delete ketua&quot; on public.struktur
+  for delete to authenticated using (public.has_role(&#x27;ketua&#x27;));
+
+-- ============================================================================
+-- BAGIAN 6: STORAGE BUCKET DAN POLICY
+-- Bucket &#x27;materi&#x27; untuk file materi, &#x27;foto&#x27; untuk foto anggota. Keduanya public
+-- supaya file bisa dibaca tanpa login.
+-- Catatan: nama policy storage di bawah mengikuti konvensi Supabase
+-- (policy di tabel storage.objects). Kalau dashboard menampilkan nama yang
+-- berbeda, yang penting adalah isi USING dan WITH CHECK-nya.
+-- ============================================================================
+insert into storage.buckets (id, name, public)
+values
+  (&#x27;materi&#x27;, &#x27;materi&#x27;, true),
+  (&#x27;foto&#x27;, &#x27;foto&#x27;, true)
+on conflict (id) do nothing;
+
+-- Materi: baca publik, upload dan ubah hanya sekretaris atau admin.
+create policy &quot;materi baca publik&quot; on storage.objects
+  for select to public using (bucket_id = &#x27;materi&#x27;);
+create policy &quot;materi upload sekretaris admin&quot; on storage.objects
+  for insert to authenticated
+  with check (bucket_id = &#x27;materi&#x27;
+    and (public.has_role(&#x27;sekretaris&#x27;) or public.is_admin()));
+create policy &quot;materi ubah sekretaris admin&quot; on storage.objects
+  for update to authenticated
+  using (bucket_id = &#x27;materi&#x27;
+    and (public.has_role(&#x27;sekretaris&#x27;) or public.is_admin()))
+  with check (bucket_id = &#x27;materi&#x27;
+    and (public.has_role(&#x27;sekretaris&#x27;) or public.is_admin()));
+create policy &quot;materi hapus sekretaris admin&quot; on storage.objects
+  for delete to authenticated
+  using (bucket_id = &#x27;materi&#x27;
+    and (public.has_role(&#x27;sekretaris&#x27;) or public.is_admin()));
+
+-- Foto: baca publik, upload dan ubah hanya admin atau sekretaris.
+create policy &quot;foto baca publik&quot; on storage.objects
+  for select to public using (bucket_id = &#x27;foto&#x27;);
+create policy &quot;foto upload admin sekretaris&quot; on storage.objects
+  for insert to authenticated
+  with check (bucket_id = &#x27;foto&#x27;
+    and (public.is_admin() or public.has_role(&#x27;sekretaris&#x27;)));
+create policy &quot;foto ubah admin sekretaris&quot; on storage.objects
+  for update to authenticated
+  using (bucket_id = &#x27;foto&#x27;
+    and (public.is_admin() or public.has_role(&#x27;sekretaris&#x27;)))
+  with check (bucket_id = &#x27;foto&#x27;
+    and (public.is_admin() or public.has_role(&#x27;sekretaris&#x27;)));
+create policy &quot;foto hapus admin sekretaris&quot; on storage.objects
+  for delete to authenticated
+  using (bucket_id = &#x27;foto&#x27;
+    and (public.is_admin() or public.has_role(&#x27;sekretaris&#x27;)));
+
+-- ============================================================================
+-- BAGIAN 7: SEED DATA
+-- Data contoh supaya website langsung terlihat hidup setelah migrasi.
+-- UUID profiles di bawah TETAP, jangan diubah, karena README memakai nama
+-- untuk menautkan akun Auth pertama ke baris seed ini.
+-- Catatan: insert ke kas_transaksi dan kas_iuran memicu trigger kas_log,
+-- jadi kas_log ikut terisi otomatis (user_id NULL karena dijalankan dari
+-- SQL Editor tanpa login, itu wajar).
+-- Seed ini aman diulang untuk profiles, user_roles, dan kas_iuran
+-- (ON CONFLICT DO NOTHING). Tabel seed lain tanpa unique key akan dobel
+-- kalau file dijalankan dua kali, jadi jalankan file ini sekali saja.
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 23 anggota kelas, nama lengkap + jabatan ASLI (dari daftar yang dikirim Iksan,
+-- dicatat 2026-11-19 00:20 WIB). no_hp dikosongkan.
+-- ----------------------------------------------------------------------------
+insert into public.profiles (id, nama, jabatan, foto_url, no_hp)
+values
+  (&#x27;ff90eb6e-12a8-42c2-9036-546f5b70a453&#x27;, &#x27;Iksan Maulana&#x27;, &#x27;Creator Website Dan Keamanan&#x27;, null, null),
+  (&#x27;b53fbb62-1e21-417a-9ed4-d8166c58010b&#x27;, &#x27;Muhammad Ragil&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;23ae66bb-b8cb-4c33-aef4-304f84b10f20&#x27;, &#x27;Muhammad Zafran&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;9bf57105-9018-4a15-aaa2-e6e967d99e85&#x27;, &#x27;Nur Siti&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;58ebef7f-b0fa-4e18-abed-87f240260c35&#x27;, &#x27;Dafa Subhan&#x27;, &#x27;Sekretaris&#x27;, null, null),
+  (&#x27;d2004ddd-06d7-4917-a8f4-d9ad5d995eef&#x27;, &#x27;Padma Regina Putri&#x27;, &#x27;Bendahara&#x27;, null, null),
+  (&#x27;34a96efd-ea91-4e02-bd2a-5a76eee403f1&#x27;, &#x27;Abdul Aziz Agoestian&#x27;, &#x27;Tim Media&#x27;, null, null),
+  (&#x27;1a54f025-3bc5-4965-b252-4cba3037e51c&#x27;, &#x27;Claudia Praditaningrum&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;92bfa421-2d51-409a-aeab-034df0b7be07&#x27;, &#x27;M. Refaldi Rizki&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;98436b19-e8cc-4c60-872c-ff1928424694&#x27;, &#x27;Habil El Fachri&#x27;, &#x27;Kebersihan&#x27;, null, null),
+  (&#x27;d0fa8695-725d-4aec-8f55-362a6d5efc16&#x27;, &#x27;Septa Hafidz Hafrizal&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;925730f0-0c5c-47aa-9bb9-6bcbc3af073d&#x27;, &#x27;Jericho Marvel Bintara&#x27;, &#x27;Keamanan&#x27;, null, null),
+  (&#x27;96cbf953-229e-46b5-8257-e74e92d92d0a&#x27;, &#x27;Zahrotul Sita&#x27;, &#x27;Sekretaris&#x27;, null, null),
+  (&#x27;f4b5d448-d587-41b1-ae08-1d263ec1569c&#x27;, &#x27;Adila Azahra&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;5984df51-03ec-46b0-b957-b54b2f034463&#x27;, &#x27;Abil Raifi Pramana&#x27;, &#x27;Tim Media&#x27;, null, null),
+  (&#x27;5459b14c-a5ef-4660-bd36-47abcc2ac84e&#x27;, &#x27;M. Erlangga Lesmana&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;e7c640d9-9d68-435e-b120-f5713e62f374&#x27;, &#x27;Ahmad Romadhon&#x27;, &#x27;Kebersihan&#x27;, null, null),
+  (&#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;, &#x27;Khanza Nurul Aulia&#x27;, &#x27;Bendahara&#x27;, null, null),
+  (&#x27;873d5965-fb66-457d-b02c-d78264cf060a&#x27;, &#x27;Indy Ryendri&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;48221c0d-9226-4730-8bc7-a8298fe64b18&#x27;, &#x27;Imam Cahyadi&#x27;, &#x27;Ketua Kelas&#x27;, null, null),
+  (&#x27;dad20fbb-4976-4415-9701-78caabf8aef0&#x27;, &#x27;Muhammad Khadafi&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;dd2d8650-bc24-4d3a-84ea-c2a18ba4f735&#x27;, &#x27;Fitrah Al Khafidh Aulia&#x27;, &#x27;anggota&#x27;, null, null),
+  (&#x27;37d6a451-5ff7-46ff-8b4c-34a7e3944158&#x27;, &#x27;Satiman&#x27;, &#x27;Wakil Ketua Kelas&#x27;, null, null)
+on conflict (id) do nothing;
+
+-- ----------------------------------------------------------------------------
+-- Role awal, mengikuti struktur kelas ASLI (dicatat 2026-11-19 00:20 WIB).
+-- Iksan admin (pengelola website). Ketua Kelas asli: Imam Cahyadi.
+-- Sekretaris: Dafa Subhan + Zahrotul Sita. Bendahara: Khanza + Padma.
+-- ----------------------------------------------------------------------------
+insert into public.user_roles (user_id, role)
+values
+  (&#x27;ff90eb6e-12a8-42c2-9036-546f5b70a453&#x27;, &#x27;admin&#x27;), -- Iksan Maulana
+  (&#x27;48221c0d-9226-4730-8bc7-a8298fe64b18&#x27;, &#x27;ketua&#x27;), -- Imam Cahyadi
+  (&#x27;58ebef7f-b0fa-4e18-abed-87f240260c35&#x27;, &#x27;sekretaris&#x27;), -- Dafa Subhan
+  (&#x27;96cbf953-229e-46b5-8257-e74e92d92d0a&#x27;, &#x27;sekretaris&#x27;), -- Zahrotul Sita
+  (&#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;, &#x27;bendahara&#x27;), -- Khanza Nurul Aulia
+  (&#x27;d2004ddd-06d7-4917-a8f4-d9ad5d995eef&#x27;, &#x27;bendahara&#x27;), -- Padma Regina Putri
+  (&#x27;b53fbb62-1e21-417a-9ed4-d8166c58010b&#x27;, &#x27;anggota&#x27;), -- Muhammad Ragil
+  (&#x27;23ae66bb-b8cb-4c33-aef4-304f84b10f20&#x27;, &#x27;anggota&#x27;), -- Muhammad Zafran
+  (&#x27;9bf57105-9018-4a15-aaa2-e6e967d99e85&#x27;, &#x27;anggota&#x27;), -- Nur Siti
+  (&#x27;34a96efd-ea91-4e02-bd2a-5a76eee403f1&#x27;, &#x27;anggota&#x27;), -- Abdul Aziz Agoestian
+  (&#x27;1a54f025-3bc5-4965-b252-4cba3037e51c&#x27;, &#x27;anggota&#x27;), -- Claudia Praditaningrum
+  (&#x27;92bfa421-2d51-409a-aeab-034df0b7be07&#x27;, &#x27;anggota&#x27;), -- M. Refaldi Rizki
+  (&#x27;98436b19-e8cc-4c60-872c-ff1928424694&#x27;, &#x27;anggota&#x27;), -- Habil El Fachri
+  (&#x27;d0fa8695-725d-4aec-8f55-362a6d5efc16&#x27;, &#x27;anggota&#x27;), -- Septa Hafidz Hafrizal
+  (&#x27;925730f0-0c5c-47aa-9bb9-6bcbc3af073d&#x27;, &#x27;anggota&#x27;), -- Jericho Marvel Bintara
+  (&#x27;f4b5d448-d587-41b1-ae08-1d263ec1569c&#x27;, &#x27;anggota&#x27;), -- Adila Azahra
+  (&#x27;5984df51-03ec-46b0-b957-b54b2f034463&#x27;, &#x27;anggota&#x27;), -- Abil Raifi Pramana
+  (&#x27;5459b14c-a5ef-4660-bd36-47abcc2ac84e&#x27;, &#x27;anggota&#x27;), -- M. Erlangga Lesmana
+  (&#x27;e7c640d9-9d68-435e-b120-f5713e62f374&#x27;, &#x27;anggota&#x27;), -- Ahmad Romadhon
+  (&#x27;873d5965-fb66-457d-b02c-d78264cf060a&#x27;, &#x27;anggota&#x27;), -- Indy Ryendri
+  (&#x27;dad20fbb-4976-4415-9701-78caabf8aef0&#x27;, &#x27;anggota&#x27;), -- Muhammad Khadafi
+  (&#x27;dd2d8650-bc24-4d3a-84ea-c2a18ba4f735&#x27;, &#x27;anggota&#x27;), -- Fitrah Al Khafidh Aulia
+  (&#x27;37d6a451-5ff7-46ff-8b4c-34a7e3944158&#x27;, &#x27;anggota&#x27;) -- Satiman
+on conflict (user_id, role) do nothing;
+
+-- ----------------------------------------------------------------------------
+-- Pengumuman: 1 pinned tentang ulangan besok, 1 biasa tentang kas kelas.
+-- ----------------------------------------------------------------------------
+insert into public.pengumuman (judul, isi, pinned, created_by)
+values
+  (
+    &#x27;Ulangan Bahasa Indonesia Besok&#x27;,
+    &#x27;Besok, Kamis 19 November 2026, ada Ulangan Teks Anekdot. Pelajari struktur anekdot: abstraksi, orientasi, krisis, reaksi, koda. Bawa alat tulis lengkap dan datang tepat waktu.&#x27;,
+    true,
+    &#x27;ff90eb6e-12a8-42c2-9036-546f5b70a453&#x27;
+  ),
+  (
+    &#x27;Iuran Kas Kelas November&#x27;,
+    &#x27;Iuran kas bulan November Rp10.000 per anggota. Yang belum lunas mohon segera membayar ke bendahara (Khanza Nurul Aulia / Padma Regina Putri) paling lambat akhir bulan. Terima kasih.&#x27;,
+    false,
+    &#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;
+  );
+
+-- ----------------------------------------------------------------------------
+-- Ulangan: Bahasa Indonesia, 19 November 2026 pukul 07.00 WIB
+-- (ditulis 2026-11-19 00:00:00+00).
+-- ----------------------------------------------------------------------------
+insert into public.ulangan (mapel, judul, tanggal, keterangan)
+values (
+  &#x27;Bahasa Indonesia&#x27;,
+  &#x27;Ulangan Teks Anekdot&#x27;,
+  &#x27;2026-11-19 00:00:00+00&#x27;,
+  &#x27;Pelajari struktur anekdot: abstraksi, orientasi, krisis, reaksi, koda&#x27;
+);
+
+-- ----------------------------------------------------------------------------
+-- Materi: latihan soal teks anekdot (tautan).
+-- ----------------------------------------------------------------------------
+insert into public.materi (mapel, judul, jenis, file_url, link_url, created_by)
+values (
+  &#x27;Bahasa Indonesia&#x27;,
+  &#x27;Latihan Soal Teks Anekdot&#x27;,
+  &#x27;link&#x27;,
+  null,
+  &#x27;https://muse.ai/s/latihan-soal-teks-anekdot-xzxf6xd8jkxlvhxr/7oJxsZ7GMi_ox42dVQpA4ujgLWUe3R9MwvnfD1_YLe8&#x27;,
+  &#x27;23ae66bb-b8cb-4c33-aef4-304f84b10f20&#x27;
+);
+
+-- ----------------------------------------------------------------------------
+-- Jadwal pelajaran SKB25 ASLI (dari foto jadwal yang dikirim Iksan,
+-- dicatat 2026-11-19 00:16 WIB). Nama guru belum diketahui, diisi NULL.
+-- Makan MBG, Istirahat, dan Pembiasaan ikut dicatat supaya jadwal harian lengkap.
+-- ----------------------------------------------------------------------------
+insert into public.jadwal_pelajaran (hari, jam_mulai, jam_selesai, mapel, guru)
+values
+  -- Senin
+  (1, &#x27;10:30&#x27;, &#x27;11:00&#x27;, &#x27;Makan MBG&#x27;, NULL),
+  (1, &#x27;11:00&#x27;, &#x27;11:40&#x27;, &#x27;IPA&#x27;, NULL),
+  (1, &#x27;11:40&#x27;, &#x27;12:20&#x27;, &#x27;IPA&#x27;, NULL),
+  (1, &#x27;12:20&#x27;, &#x27;13:00&#x27;, &#x27;Istirahat&#x27;, NULL),
+  (1, &#x27;13:00&#x27;, &#x27;13:40&#x27;, &#x27;Matematika&#x27;, NULL),
+  (1, &#x27;13:40&#x27;, &#x27;14:20&#x27;, &#x27;Matematika&#x27;, NULL),
+  -- Selasa
+  (2, &#x27;10:30&#x27;, &#x27;11:00&#x27;, &#x27;Makan MBG&#x27;, NULL),
+  (2, &#x27;11:00&#x27;, &#x27;11:40&#x27;, &#x27;PPKn&#x27;, NULL),
+  (2, &#x27;11:40&#x27;, &#x27;12:20&#x27;, &#x27;IPS&#x27;, NULL),
+  (2, &#x27;12:20&#x27;, &#x27;13:00&#x27;, &#x27;Istirahat&#x27;, NULL),
+  (2, &#x27;13:00&#x27;, &#x27;13:40&#x27;, &#x27;IPS&#x27;, NULL),
+  (2, &#x27;13:40&#x27;, &#x27;14:20&#x27;, &#x27;PJOK&#x27;, NULL),
+  (2, &#x27;14:20&#x27;, &#x27;15:00&#x27;, &#x27;PJOK&#x27;, NULL),
+  -- Rabu
+  (3, &#x27;10:30&#x27;, &#x27;11:00&#x27;, &#x27;Makan MBG&#x27;, NULL),
+  (3, &#x27;11:00&#x27;, &#x27;11:40&#x27;, &#x27;Seni Budaya&#x27;, NULL),
+  (3, &#x27;11:40&#x27;, &#x27;12:20&#x27;, &#x27;Bahasa Inggris&#x27;, NULL),
+  (3, &#x27;12:20&#x27;, &#x27;13:00&#x27;, &#x27;Istirahat&#x27;, NULL),
+  (3, &#x27;13:00&#x27;, &#x27;13:40&#x27;, &#x27;Bahasa Inggris&#x27;, NULL),
+  (3, &#x27;13:40&#x27;, &#x27;14:20&#x27;, &#x27;TIK&#x27;, NULL),
+  (3, &#x27;14:20&#x27;, &#x27;15:00&#x27;, &#x27;TIK&#x27;, NULL),
+  -- Kamis
+  (4, &#x27;10:30&#x27;, &#x27;11:00&#x27;, &#x27;Makan MBG&#x27;, NULL),
+  (4, &#x27;11:00&#x27;, &#x27;11:40&#x27;, &#x27;Bahasa Indonesia&#x27;, NULL),
+  (4, &#x27;11:40&#x27;, &#x27;12:20&#x27;, &#x27;Bahasa Indonesia&#x27;, NULL),
+  (4, &#x27;12:20&#x27;, &#x27;13:00&#x27;, &#x27;Istirahat&#x27;, NULL),
+  (4, &#x27;13:00&#x27;, &#x27;13:40&#x27;, &#x27;Geografi&#x27;, NULL),
+  (4, &#x27;13:40&#x27;, &#x27;14:20&#x27;, &#x27;Pendidikan Agama Islam&#x27;, NULL),
+  (4, &#x27;14:20&#x27;, &#x27;15:00&#x27;, &#x27;Pendidikan Agama Islam&#x27;, NULL),
+  -- Jumat
+  (5, &#x27;06:30&#x27;, &#x27;10:30&#x27;, &#x27;Pembiasaan &amp; Pemberdayaan&#x27;, NULL);
+
+-- ----------------------------------------------------------------------------
+-- Piket SKB25 ASLI (dari jadwal piket yang dikirim Iksan,
+-- dicatat 2026-11-19 00:19 WIB). Jumat: @semua, semua 22 anggota piket.
+-- ----------------------------------------------------------------------------
+insert into public.piket (hari, anggota_id)
+values
+  -- Senin: Claudia, Ragil, Hafidz, Zafran, Zahro, Adila
+  (1, &#x27;1a54f025-3bc5-4965-b252-4cba3037e51c&#x27;), -- Senin, Claudia Praditaningrum
+  (1, &#x27;b53fbb62-1e21-417a-9ed4-d8166c58010b&#x27;), -- Senin, Muhammad Ragil
+  (1, &#x27;d0fa8695-725d-4aec-8f55-362a6d5efc16&#x27;), -- Senin, Septa Hafidz Hafrizal
+  (1, &#x27;23ae66bb-b8cb-4c33-aef4-304f84b10f20&#x27;), -- Senin, Muhammad Zafran
+  (1, &#x27;96cbf953-229e-46b5-8257-e74e92d92d0a&#x27;), -- Senin, Zahrotul Sita
+  (1, &#x27;f4b5d448-d587-41b1-ae08-1d263ec1569c&#x27;), -- Senin, Adila Azahra
+  -- Selasa: Abil, Erlangga, Putri, Habil, Romadhon
+  (2, &#x27;5984df51-03ec-46b0-b957-b54b2f034463&#x27;), -- Selasa, Abil Raifi Pramana
+  (2, &#x27;5459b14c-a5ef-4660-bd36-47abcc2ac84e&#x27;), -- Selasa, M. Erlangga Lesmana
+  (2, &#x27;d2004ddd-06d7-4917-a8f4-d9ad5d995eef&#x27;), -- Selasa, Padma Regina Putri
+  (2, &#x27;98436b19-e8cc-4c60-872c-ff1928424694&#x27;), -- Selasa, Habil El Fachri
+  (2, &#x27;e7c640d9-9d68-435e-b120-f5713e62f374&#x27;), -- Selasa, Ahmad Romadhon
+  -- Rabu: Khanza, Abdul Aziz, Indie, Imam, Dafa, Revaldi
+  (3, &#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;), -- Rabu, Khanza Nurul Aulia
+  (3, &#x27;34a96efd-ea91-4e02-bd2a-5a76eee403f1&#x27;), -- Rabu, Abdul Aziz Agoestian
+  (3, &#x27;873d5965-fb66-457d-b02c-d78264cf060a&#x27;), -- Rabu, Indy Ryendri
+  (3, &#x27;48221c0d-9226-4730-8bc7-a8298fe64b18&#x27;), -- Rabu, Imam Cahyadi
+  (3, &#x27;58ebef7f-b0fa-4e18-abed-87f240260c35&#x27;), -- Rabu, Dafa Subhan
+  (3, &#x27;92bfa421-2d51-409a-aeab-034df0b7be07&#x27;), -- Rabu, M. Refaldi Rizki
+  -- Kamis: Nursiti, Ikhsan, Jerico, Khadafi, Fitra
+  (4, &#x27;9bf57105-9018-4a15-aaa2-e6e967d99e85&#x27;), -- Kamis, Nur Siti
+  (4, &#x27;ff90eb6e-12a8-42c2-9036-546f5b70a453&#x27;), -- Kamis, Iksan Maulana
+  (4, &#x27;925730f0-0c5c-47aa-9bb9-6bcbc3af073d&#x27;), -- Kamis, Jericho Marvel Bintara
+  (4, &#x27;dad20fbb-4976-4415-9701-78caabf8aef0&#x27;), -- Kamis, Muhammad Khadafi
+  (4, &#x27;dd2d8650-bc24-4d3a-84ea-c2a18ba4f735&#x27;), -- Kamis, Fitrah Al Khafidh Aulia
+  -- Jumat: @semua (23 anggota)
+  (5, &#x27;ff90eb6e-12a8-42c2-9036-546f5b70a453&#x27;), -- Jumat, Iksan Maulana
+  (5, &#x27;b53fbb62-1e21-417a-9ed4-d8166c58010b&#x27;), -- Jumat, Muhammad Ragil
+  (5, &#x27;23ae66bb-b8cb-4c33-aef4-304f84b10f20&#x27;), -- Jumat, Muhammad Zafran
+  (5, &#x27;9bf57105-9018-4a15-aaa2-e6e967d99e85&#x27;), -- Jumat, Nur Siti
+  (5, &#x27;58ebef7f-b0fa-4e18-abed-87f240260c35&#x27;), -- Jumat, Dafa Subhan
+  (5, &#x27;d2004ddd-06d7-4917-a8f4-d9ad5d995eef&#x27;), -- Jumat, Padma Regina Putri
+  (5, &#x27;34a96efd-ea91-4e02-bd2a-5a76eee403f1&#x27;), -- Jumat, Abdul Aziz Agoestian
+  (5, &#x27;1a54f025-3bc5-4965-b252-4cba3037e51c&#x27;), -- Jumat, Claudia Praditaningrum
+  (5, &#x27;92bfa421-2d51-409a-aeab-034df0b7be07&#x27;), -- Jumat, M. Refaldi Rizki
+  (5, &#x27;98436b19-e8cc-4c60-872c-ff1928424694&#x27;), -- Jumat, Habil El Fachri
+  (5, &#x27;d0fa8695-725d-4aec-8f55-362a6d5efc16&#x27;), -- Jumat, Septa Hafidz Hafrizal
+  (5, &#x27;925730f0-0c5c-47aa-9bb9-6bcbc3af073d&#x27;), -- Jumat, Jericho Marvel Bintara
+  (5, &#x27;96cbf953-229e-46b5-8257-e74e92d92d0a&#x27;), -- Jumat, Zahrotul Sita
+  (5, &#x27;f4b5d448-d587-41b1-ae08-1d263ec1569c&#x27;), -- Jumat, Adila Azahra
+  (5, &#x27;5984df51-03ec-46b0-b957-b54b2f034463&#x27;), -- Jumat, Abil Raifi Pramana
+  (5, &#x27;5459b14c-a5ef-4660-bd36-47abcc2ac84e&#x27;), -- Jumat, M. Erlangga Lesmana
+  (5, &#x27;e7c640d9-9d68-435e-b120-f5713e62f374&#x27;), -- Jumat, Ahmad Romadhon
+  (5, &#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;), -- Jumat, Khanza Nurul Aulia
+  (5, &#x27;873d5965-fb66-457d-b02c-d78264cf060a&#x27;), -- Jumat, Indy Ryendri
+  (5, &#x27;48221c0d-9226-4730-8bc7-a8298fe64b18&#x27;), -- Jumat, Imam Cahyadi
+  (5, &#x27;dad20fbb-4976-4415-9701-78caabf8aef0&#x27;), -- Jumat, Muhammad Khadafi
+  (5, &#x27;dd2d8650-bc24-4d3a-84ea-c2a18ba4f735&#x27;), -- Jumat, Fitrah Al Khafidh Aulia
+  (5, &#x27;37d6a451-5ff7-46ff-8b4c-34a7e3944158&#x27;); -- Jumat, Satiman
+
+-- ----------------------------------------------------------------------------
+-- Kas contoh: 3 transaksi masuk (iuran) dan 1 keluar (beli spidol).
+-- Dicatat oleh bendahara (Khanza Nurul Aulia).
+-- ----------------------------------------------------------------------------
+insert into public.kas_transaksi (jenis, jumlah, keterangan, tanggal, created_by)
+values
+  (&#x27;masuk&#x27;, 10000, &#x27;Iuran kas November, Iksan Maulana&#x27;, &#x27;2026-11-03&#x27;, &#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;),
+  (&#x27;masuk&#x27;, 10000, &#x27;Iuran kas November, Muhammad Ragil&#x27;, &#x27;2026-11-04&#x27;, &#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;),
+  (&#x27;masuk&#x27;, 10000, &#x27;Iuran kas November, Nur Siti&#x27;, &#x27;2026-11-05&#x27;, &#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;),
+  (&#x27;keluar&#x27;, 25000, &#x27;Beli spidol whiteboard&#x27;, &#x27;2026-11-10&#x27;, &#x27;52b3cae0-5409-40a0-a0af-d571f2f56662&#x27;);
+
+-- ----------------------------------------------------------------------------
+-- Kas iuran bulan 2026-11 untuk semua anggota. Sebagian lunas, sebagian belum.
+-- ----------------------------------------------------------------------------
+insert into public.kas_iuran (anggota_id, bulan, jumlah, status)
+values
+  (&#x27;ff90eb6e-12a8-42c2-9036-546f5b70a453&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;lunas&#x27;),
+  (&#x27;b53fbb62-1e21-417a-9ed4-d8166c58010b&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;lunas&#x27;),
+  (&#x27;23ae66bb-b8cb-4c33-aef4-304f84b10f20&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;lunas&#x27;),
+  (&#x27;9bf57105-9018-4a15-aaa2-e6e967d99e85&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;lunas&#x27;),
+  (&#x27;58ebef7f-b0fa-4e18-abed-87f240260c35&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;lunas&#x27;),
+  (&#x27;d2004ddd-06d7-4917-a8f4-d9ad5d995eef&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;lunas&#x27;),
+  (&#x27;34a96efd-ea91-4e02-bd2a-5a76eee403f1&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;belum&#x27;),
+  (&#x27;1a54f025-3bc5-4965-b252-4cba3037e51c&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;lunas&#x27;),
+  (&#x27;92bfa421-2d51-409a-aeab-034df0b7be07&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;belum&#x27;),
+  (&#x27;98436b19-e8cc-4c60-872c-ff1928424694&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;belum&#x27;),
+  (&#x27;d0fa8695-725d-4aec-8f55-362a6d5efc16&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;belum&#x27;),
+  (&#x27;925730f0-0c5c-47aa-9bb9-6bcbc3af073d&#x27;, &#x27;2026-11&#x27;, 10000, &#x27;belum&#x27;)
+on conflict (anggota_id, bulan) do nothing;
+
+-- ----------------------------------------------------------------------------
+-- Struktur organisasi SKB25 ASLI (dicatat 2026-11-19 00:23 WIB).
+-- Wali Kelas di atas, Ketua Kelas di bawahnya, pengurus lain di bawah Ketua.
+-- ----------------------------------------------------------------------------
+with wali as (
+  insert into public.struktur (nama, jabatan, parent_id, deskripsi, urutan)
+  values (&#x27;Fariz Fadhlillah, S.Kom&#x27;, &#x27;Wali Kelas&#x27;, null, &#x27;Pembimbing dan penanggung jawab SKB25&#x27;, 1)
+  returning id
+),
+ketua as (
+  insert into public.struktur (nama, jabatan, parent_id, deskripsi, urutan)
+  select &#x27;Imam Cahyadi&#x27;, &#x27;Ketua Kelas&#x27;, wali.id, &#x27;Memimpin SKB25&#x27;, 2 from wali
+  returning id
+)
+insert into public.struktur (nama, jabatan, parent_id, deskripsi, urutan)
+select &#x27;Satiman&#x27;, &#x27;Wakil Ketua Kelas&#x27;, ketua.id, &#x27;Membantu Ketua Kelas memimpin kelas&#x27;, 3 from ketua
+union all select &#x27;Dafa Subhan&#x27;, &#x27;Sekretaris&#x27;, ketua.id, &#x27;Mengurus administrasi dan surat kelas&#x27;, 4 from ketua
+union all select &#x27;Zahrotul Sita&#x27;, &#x27;Sekretaris&#x27;, ketua.id, &#x27;Mengurus administrasi dan surat kelas&#x27;, 5 from ketua
+union all select &#x27;Khanza Nurul Aulia&#x27;, &#x27;Bendahara&#x27;, ketua.id, &#x27;Mengurus kas dan iuran kelas&#x27;, 6 from ketua
+union all select &#x27;Padma Regina Putri&#x27;, &#x27;Bendahara&#x27;, ketua.id, &#x27;Mengurus kas dan iuran kelas&#x27;, 7 from ketua
+union all select &#x27;Abdul Aziz Agoestian&#x27;, &#x27;Tim Media&#x27;, ketua.id, &#x27;Mengurus dokumentasi dan media kelas&#x27;, 8 from ketua
+union all select &#x27;Abil Raifi Pramana&#x27;, &#x27;Tim Media&#x27;, ketua.id, &#x27;Mengurus dokumentasi dan media kelas&#x27;, 9 from ketua
+union all select &#x27;Habil El Fachri&#x27;, &#x27;Kebersihan&#x27;, ketua.id, &#x27;Menjaga kebersihan kelas&#x27;, 10 from ketua
+union all select &#x27;Ahmad Romadhon&#x27;, &#x27;Kebersihan&#x27;, ketua.id, &#x27;Menjaga kebersihan kelas&#x27;, 11 from ketua
+union all select &#x27;Jericho Marvel Bintara&#x27;, &#x27;Keamanan&#x27;, ketua.id, &#x27;Menjaga keamanan dan ketertiban kelas&#x27;, 12 from ketua
+union all select &#x27;Iksan Maulana&#x27;, &#x27;Creator Website Dan Keamanan&#x27;, ketua.id, &#x27;Membuat dan mengelola website kelas&#x27;, 13 from ketua;
+
+-- Akhir file 001_schema.sql
+</pre>
+<script>
+function salin() {
+  var t = document.getElementById('sql').innerText;
+  function done() { document.getElementById('status').textContent = 'Tersalin! Tempel di Supabase SQL Editor.'; }
+  function fail() { document.getElementById('status').textContent = 'Gagal menyalin otomatis — blok semua teks di bawah lalu salin manual.'; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done, fail);
+  } else {
+    var r = document.createRange();
+    r.selectNodeContents(document.getElementById('sql'));
+    var s = window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    try { document.execCommand('copy'); done(); } catch (e) { fail(); }
+    s.removeAllRanges();
+  }
+}
+</script>
+</body>
+</html>

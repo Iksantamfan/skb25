@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.DS_Store
+
+dist-test/
+
+.test-harness/
+__pycache__/
+# Backup DB berisi data sensitif (no_hp, email allowlist, kunci push):
+# HANYA lokal di VM, jangan pernah di-commit atau dibagikan.
+backups/

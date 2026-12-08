@@ -1,0 +1,625 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", system-ui, -apple-system, "SF Pro Display",
+    "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Nunito", system-ui, sans-serif;
+  --color-mint: #e8f7f5;
+  --color-ink: #10262b;
+  --color-muted: #2f4a51;
+  --color-teal-deep: #0f766e;
+}
+
+:root {
+  --bg: #e8f7f5;
+  --surface: rgba(255, 255, 255, 0.42);
+  --surface-muted: rgba(255, 255, 255, 0.55);
+  --border: rgba(255, 255, 255, 0.75);
+  --text: #10262b;
+  /* #2f4a51 di atas #e8f7f5 ≈ 8.6:1 (sebelumnya #3f5a60 ≈ 6.7:1).
+     Jangan pakai opacity di bawah 100% untuk teks ini: hasil blend
+     dengan latar bisa jatuh di bawah 4.5:1. */
+  --text-muted: #2f4a51;
+  --teal: #0f766e;
+  /* --teal dipakai untuk teks/ikon/garis (ikut mode gelap jadi teal
+     terang); --teal-solid dipakai untuk bidang berisi + teks putih
+     (logo, aksen penuh) — tetap teal gelap supaya putih tetap terbaca. */
+  --teal-solid: #0f766e;
+  --amber-soft: rgba(250, 204, 21, 0.5);
+  --amber-text: #3b1d05;
+  --divider: rgba(60, 70, 80, 0.2);
+  color-scheme: light;
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+/* Lenis smooth scroll (v10.63, dari docs Lenis): saat Lenis aktif, matikan
+   scroll-behavior bawaan supaya tidak berantem dengan Lenis. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Skeleton shimmer (v10.63): pengganti teks "Memuat..." saat data dimuat. */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+.skeleton {
+  border-radius: 0.75rem;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.55) 25%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.55) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+/* Hover kartu (v10.63): naik + bayangan membesar, halus. Dipakai kartu
+   anggota, galeri, dan jalan pintas di Beranda. */
+.card-hover {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(31, 60, 80, 0.18);
+}
+.card-hover:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+/* Kelas display eksplisit: Bricolage Grotesque hanya untuk judul/angka
+   display, bukan untuk semua teks. */
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Tulisan tangan (Patrick Hand): hanya aksen cover halaman /profil
+   (v10.26, mengikuti prototipe yang disetujui) — bukan untuk judul umum. */
+.font-tangan {
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background-color: rgba(45, 212, 191, 0.35);
+}
+
+/* Kartu kaca, token persis dari referensi planning board. */
+.glass {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 0.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 8px 32px rgba(31, 60, 80, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Kartu highlight kuning, dipakai kartu countdown ulangan. */
+.glass-amber {
+  border-radius: 28px;
+  background: rgba(250, 204, 21, 0.5);
+  color: #3b1d05;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 0.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 8px 32px rgba(31, 60, 80, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Pemisah baris antar isi kartu, token dari referensi. */
+.glass-divider {
+  border-top: 0.5px solid rgba(60, 70, 80, 0.2);
+}
+
+/* Badge "baru", token dari referensi. */
+.badge-baru {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  background: rgba(254, 202, 202, 0.9);
+  color: #7f1d1d;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@keyframes sheet-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.sheet-slide-up {
+  animation: sheet-slide-up 280ms ease-out;
+}
+
+/* Ripple sentuhan: grain radial 200px yang membesar lalu memudar sekitar 750ms. */
+.touch-ripple {
+  position: fixed;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background-color: rgba(45, 212, 191, 0.28);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+  -webkit-mask-image: radial-gradient(
+    circle,
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 70%
+  );
+  mask-image: radial-gradient(
+    circle,
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 70%
+  );
+  animation: ripple-fade 750ms ease-out forwards;
+}
+
+@keyframes ripple-fade {
+  from {
+    transform: scale(0.2);
+    opacity: 0.95;
+  }
+  40% {
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  button,
+  a,
+  input,
+  select,
+  [role="button"] {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .touch-ripple {
+    animation: none !important;
+    display: none;
+  }
+}
+
+/* Anchor sections must clear the sticky desktop top nav when jumped to */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+
+/* Tabel print jadwal mingguan — tersembunyi di layar, tampil saat print.
+   Kelas cetak-jadwal ditambahkan ke body hanya saat halaman /jadwal aktif
+   (lihat JadwalSection), supaya print dari halaman lain tidak terpengaruh. */
+.jadwal-print {
+  display: none;
+}
+
+/* Tabel print piket seminggu — tersembunyi di layar, tampil saat print.
+   Kelas cetak-piket ditambahkan ke body hanya saat halaman /piket aktif
+   (lihat PiketSection), supaya print dari halaman lain tidak terpengaruh. */
+.piket-print {
+  display: none;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  body.cetak-jadwal {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Latar layout publik (mint/gelap) harus putih saat print. */
+  body.cetak-jadwal .cetak-latar {
+    background: #fff !important;
+  }
+
+  /* Hapus padding layar di sekitar tabel cetak supaya muat 1 halaman. */
+  body.cetak-jadwal #jadwal {
+    padding: 0 !important;
+  }
+
+  body.cetak-jadwal #jadwal > div {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  body.cetak-jadwal .no-print,
+  body.cetak-jadwal .touch-ripple,
+  body.cetak-jadwal .jadwal-layar {
+    display: none !important;
+  }
+
+  body.cetak-jadwal .jadwal-print {
+    display: block !important;
+    color: #000;
+  }
+
+  body.cetak-jadwal .jadwal-print h1 {
+    font-size: 18px;
+    margin: 0 0 2px;
+  }
+
+  body.cetak-jadwal .jadwal-print p {
+    font-size: 12px;
+    margin: 0 0 8px;
+    color: #333;
+  }
+
+  body.cetak-jadwal .jadwal-print table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    table-layout: fixed;
+  }
+
+  body.cetak-jadwal .jadwal-print thead {
+    display: table-header-group;
+  }
+
+  body.cetak-jadwal .jadwal-print tr {
+    page-break-inside: avoid;
+  }
+
+  body.cetak-jadwal .jadwal-print th,
+  body.cetak-jadwal .jadwal-print td {
+    border: 1px solid #000;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  body.cetak-jadwal .jadwal-print th {
+    background: #eee;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  body.cetak-jadwal .jadwal-print th:first-child {
+    width: 96px;
+  }
+
+  body.cetak-jadwal .jadwal-print .jadwal-print-jam {
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  body.cetak-jadwal .jadwal-print td strong {
+    display: block;
+    font-size: 11px;
+  }
+
+  body.cetak-jadwal .jadwal-print td span {
+    display: block;
+    font-size: 10px;
+    color: #444;
+  }
+
+  /* --- Cetak piket (body.cetak-piket, halaman /piket) --- */
+  body.cetak-piket {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* Latar layout publik (mint/gelap) harus putih saat print. */
+  body.cetak-piket .cetak-latar {
+    background: #fff !important;
+  }
+
+  /* Hapus padding layar di sekitar tabel cetak supaya muat 1 halaman. */
+  body.cetak-piket #piket {
+    padding: 0 !important;
+  }
+
+  body.cetak-piket #piket > div {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  body.cetak-piket .no-print,
+  body.cetak-piket .touch-ripple,
+  body.cetak-piket .piket-layar {
+    display: none !important;
+  }
+
+  body.cetak-piket .piket-print {
+    display: block !important;
+    color: #000;
+  }
+
+  body.cetak-piket .piket-print h1 {
+    font-size: 18px;
+    margin: 0 0 2px;
+  }
+
+  body.cetak-piket .piket-print p {
+    font-size: 12px;
+    margin: 0 0 8px;
+    color: #333;
+  }
+
+  body.cetak-piket .piket-print table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    table-layout: fixed;
+  }
+
+  body.cetak-piket .piket-print thead {
+    display: table-header-group;
+  }
+
+  body.cetak-piket .piket-print tr {
+    page-break-inside: avoid;
+  }
+
+  body.cetak-piket .piket-print th,
+  body.cetak-piket .piket-print td {
+    border: 1px solid #000;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  body.cetak-piket .piket-print th {
+    background: #eee;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    text-align: center;
+    font-size: 12px;
+  }
+
+  body.cetak-piket .piket-print th:first-child {
+    width: 44px;
+  }
+
+  body.cetak-piket .piket-print .piket-print-no {
+    font-weight: 600;
+    text-align: center;
+  }
+
+  body.cetak-piket .piket-print .piket-print-jumat {
+    text-align: center;
+    vertical-align: middle;
+    font-size: 14px;
+  }
+}
+
+/* ---- Intro splash v10.50 (upgrade brief Gemini + 3 penyesuaian keamanan) ---- */
+/* Latar terang berdimensi: ambient mesh glow halus + dot grid. */
+.intro-latar-bintik {
+  color: #0f172a; /* Kunci warna teks dasar agar tidak ketimpa dark mode */
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(at 15% 12%, rgba(139, 92, 246, 0.13) 0px, transparent 52%),
+    radial-gradient(at 88% 82%, rgba(59, 130, 246, 0.12) 0px, transparent 52%),
+    radial-gradient(at 50% 50%, rgba(20, 184, 166, 0.06) 0px, transparent 60%),
+    radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1.25px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+}
+/* Kartu intro: solid putih dengan shadow berlapis agar punya depth
+   (tanpa backdrop-filter — tetap ringan & tajam di iOS). */
+.intro-latar-bintik .glass {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 18px 38px -10px rgba(15, 23, 42, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+/* NIGHT-MODE: intro SELALU terang. Blok night-mode di atas mengubah latar
+   .bg-white dan .bg-100 jadi gelap DAN teks .text-slate dan .text-700 jadi
+   terang — sementara kartu intro dipaksa putih solid di atas. Tanpa kunci
+   ini, seluruh teks intro jadi terang di atas kartu putih (tidak terbaca)
+   saat night mode nyala. Aturan di sini diletakkan SETELAH blok
+   night-mode, spesifisitas sama (0,2,0) → menang karena urutan.
+   (Kasus paling kentara: balon chat putih kartu SKB 25 AI — bg-white
+   jadi #1a343c sementara teksnya tetap slate-800.) */
+.intro-latar-bintik .bg-white { background-color: #ffffff; }
+.intro-latar-bintik .bg-red-100 { background-color: var(--color-red-100); }
+.intro-latar-bintik .bg-amber-100 { background-color: var(--color-amber-100); }
+.intro-latar-bintik .bg-emerald-100 { background-color: var(--color-emerald-100); }
+.intro-latar-bintik .bg-rose-100 { background-color: var(--color-rose-100); }
+.intro-latar-bintik .text-slate-900 { color: var(--color-slate-900); }
+.intro-latar-bintik .text-slate-800 { color: var(--color-slate-800); }
+.intro-latar-bintik .text-slate-700 { color: var(--color-slate-700); }
+.intro-latar-bintik .text-slate-600 { color: var(--color-slate-600); }
+.intro-latar-bintik .text-red-600 { color: var(--color-red-600); }
+.intro-latar-bintik .text-red-700 { color: var(--color-red-700); }
+.intro-latar-bintik .text-amber-600 { color: var(--color-amber-600); }
+.intro-latar-bintik .text-amber-700 { color: var(--color-amber-700); }
+.intro-latar-bintik .text-emerald-600 { color: var(--color-emerald-600); }
+.intro-latar-bintik .text-emerald-700 { color: var(--color-emerald-700); }
+.intro-latar-bintik .text-rose-700 { color: var(--color-rose-700); }
+/* Pop-in springy + opacity: 0 agar elemen delay tidak bocor duluan.
+   TANPA filter: blur(...) — blur di animasi berisiko bikin teks
+   Bricolage render samar di Safari iOS (pelajaran r2/r3). TANPA
+   will-change — r3 sengaja menghapusnya (compositing layer bikin
+   teks intro samar di iOS). */
+@keyframes intro-pop {
+  0% { opacity: 0; transform: translateY(34px) scale(0.84); }
+  65% { opacity: 1; transform: translateY(-4px) scale(1.025); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.intro-pop { animation: intro-pop 0.62s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Transisi keluar antar beat (menghilangkan hard cut). */
+@keyframes intro-beat-keluar {
+  0% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.94) translateY(-10px); }
+}
+.intro-beat-keluar {
+  animation: intro-beat-keluar 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+/* Melayang organik (lebih halus, tidak kaku, tetap 2D aman buat Safari iOS). */
+@keyframes intro-layang {
+  0%, 100% { transform: translateY(0px) rotate(-0.85deg); }
+  50% { transform: translateY(-8px) rotate(0.85deg); }
+}
+.intro-layang {
+  animation: intro-layang var(--layang-dur, 3.2s) ease-in-out var(--layang-delay, 0s) infinite;
+}
+/* Glow berdenyut (badge). */
+@keyframes intro-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.28), 0 14px 32px rgba(15, 118, 110, 0.2); }
+  50% { box-shadow: 0 0 0 14px rgba(15, 118, 110, 0), 0 18px 40px rgba(15, 118, 110, 0.3); }
+}
+.intro-glow { animation: intro-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+/* Glow ungu berdenyut — kartu hero SKB 25 AI. */
+@keyframes intro-glow-ungu {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(139, 92, 246, 0.35),
+      0 20px 44px -10px rgba(124, 58, 237, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 7px rgba(139, 92, 246, 0.08),
+      0 24px 52px -8px rgba(124, 58, 237, 0.38);
+  }
+}
+.intro-glow-ungu { animation: intro-glow-ungu 2.2s ease-in-out infinite; }
+/* Kursor berkedip saat mengetik. */
+@keyframes intro-kedip {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.intro-kedip { animation: intro-kedip 0.75s steps(1) infinite; }
+/* Zoom keluar di beat terakhir. */
+@keyframes intro-zoom-keluar {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+.intro-zoom-keluar { animation: intro-zoom-keluar 0.75s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+/* Teks muncul sinematik (opacity: 0 di awal — tanpa blur). */
+@keyframes intro-muncul {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.intro-muncul { animation: intro-muncul 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Wordmark "Kelas 10" masuk dengan tracking reveal. */
+@keyframes intro-geser-kanan {
+  0% { opacity: 0; transform: translateY(20px) scale(0.94); letter-spacing: 0.05em; }
+  100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: -0.03em; }
+}
+.intro-geser-kanan { animation: intro-geser-kanan 0.75s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Pesan AI: Markdown + KaTeX (v10.46, format chat — jawaban AI yang
+   tadinya tampil mentah `\[...\]` / `**...**` sekarang dirender). */
+.pesan-ai { overflow-wrap: break-word; }
+.pesan-ai > *:first-child { margin-top: 0; }
+.pesan-ai > *:last-child { margin-bottom: 0; }
+.pesan-ai p { margin: 0.35rem 0; }
+.pesan-ai strong { font-weight: 700; color: #0f172a; }
+.pesan-ai ul { list-style: disc; padding-left: 1.25rem; margin: 0.35rem 0; }
+.pesan-ai ol { list-style: decimal; padding-left: 1.25rem; margin: 0.35rem 0; }
+.pesan-ai li { margin: 0.15rem 0; }
+.pesan-ai li::marker { color: #0f766e; }
+.pesan-ai h1, .pesan-ai h2, .pesan-ai h3, .pesan-ai h4 { font-weight: 700; color: #0f172a; margin: 0.5rem 0 0.25rem; }
+.pesan-ai h1 { font-size: 1.05rem; }
+.pesan-ai h2 { font-size: 1rem; }
+.pesan-ai h3, .pesan-ai h4 { font-size: 0.95rem; }
+.pesan-ai a { color: #0f766e; text-decoration: underline; }
+.pesan-ai code { background: rgba(15, 23, 42, 0.08); border-radius: 0.375rem; padding: 0.05rem 0.3rem; font-size: 0.85em; }
+.pesan-ai pre { background: rgba(15, 23, 42, 0.06); border-radius: 0.75rem; padding: 0.6rem 0.75rem; overflow-x: auto; margin: 0.4rem 0; }
+.pesan-ai pre code { background: transparent; padding: 0; }
+.pesan-ai blockquote { border-left: 3px solid #0f766e; padding-left: 0.75rem; margin: 0.4rem 0; color: #334155; }
+.pesan-ai table { border-collapse: collapse; margin: 0.4rem 0; font-size: 0.85rem; display: block; overflow-x: auto; }
+.pesan-ai th, .pesan-ai td { border: 1px solid rgba(15, 23, 42, 0.15); padding: 0.3rem 0.5rem; text-align: left; }
+.pesan-ai th { background: rgba(15, 23, 42, 0.06); font-weight: 700; }
+.pesan-ai hr { border-color: rgba(15, 23, 42, 0.15); margin: 0.5rem 0; }
+.pesan-ai .katex-display { overflow-x: auto; overflow-y: hidden; margin: 0.5rem 0; padding: 0.1rem 0; }
+.pesan-ai .katex { font-size: 1.02em; }

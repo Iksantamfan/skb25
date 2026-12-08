@@ -1,0 +1,154 @@
+=== 001_schema.sql (56164 chars) ===
+OK 001_schema.sql (status 201)
+=== 002_profiles_ext.sql (635 chars) ===
+OK 002_profiles_ext.sql (status 201)
+=== 003_site_settings.sql (1494 chars) ===
+OK 003_site_settings.sql (status 201)
+=== 004_site_settings_keys.sql (4323 chars) ===
+OK 004_site_settings_keys.sql (status 201)
+=== 005_galeri.sql (1658 chars) ===
+OK 005_galeri.sql (status 201)
+=== 006_foto_anggota.sql (908 chars) ===
+OK 006_foto_anggota.sql (status 201)
+=== 007_push_subscriptions.sql (1097 chars) ===
+OK 007_push_subscriptions.sql (status 201)
+=== 008_push_subscriptions_update.sql (641 chars) ===
+OK 008_push_subscriptions_update.sql (status 201)
+=== 009_reminder_tugas.sql (1115 chars) ===
+OK 009_reminder_tugas.sql (status 201)
+=== 010_prasyarat_kas.sql (1590 chars) ===
+OK 010_prasyarat_kas.sql (status 201)
+=== 011_paket_a.sql (7409 chars) ===
+OK 011_paket_a.sql (status 201)
+=== 012_paket_b.sql (8264 chars) ===
+OK 012_paket_b.sql (status 201)
+=== 013_paket_c.sql (9368 chars) ===
+OK 013_paket_c.sql (status 201)
+=== 014_paket_d.sql (2378 chars) ===
+OK 014_paket_d.sql (status 201)
+=== 015_paket_e.sql (362 chars) ===
+OK 015_paket_e.sql (status 201)
+=== 016_kas_nominal_default.sql (629 chars) ===
+OK 016_kas_nominal_default.sql (status 201)
+=== 017_polling_ubah_suara.sql (3285 chars) ===
+OK 017_polling_ubah_suara.sql (status 201)
+=== 020_revert_akun_siswa.sql (10861 chars) ===
+OK 020_revert_akun_siswa.sql (status 201)
+=== 021_kas_cicilan.sql (2546 chars) ===
+OK 021_kas_cicilan.sql (status 201)
+=== 022_reminder_mapel.sql (434 chars) ===
+OK 022_reminder_mapel.sql (status 201)
+=== 023_tugas_materi_arsip.sql (1015 chars) ===
+OK 023_tugas_materi_arsip.sql (status 201)
+=== 024_presentasi_per_mapel.sql (1425 chars) ===
+OK 024_presentasi_per_mapel.sql (status 201)
+=== 025_kritik_saran.sql (1077 chars) ===
+OK 025_kritik_saran.sql (status 201)
+=== 026_bucket_galeri.sql (1079 chars) ===
+OK 026_bucket_galeri.sql (status 201)
+=== 027_status_presentasi_publik.sql (1111 chars) ===
+OK 027_status_presentasi_publik.sql (status 201)
+=== 028_member_logins.sql (1327 chars) ===
+OK 028_member_logins.sql (status 201)
+=== 029_email_google_terakhir_aktif.sql (3698 chars) ===
+OK 029_email_google_terakhir_aktif.sql (status 201)
+=== 030_peran_pengelola.sql (5342 chars) ===
+OK 030_peran_pengelola.sql (status 201)
+=== 031_fix_klaim_nama_dan_trigger_profil.sql (2911 chars) ===
+OK 031_fix_klaim_nama_dan_trigger_profil.sql (status 201)
+=== 032_profil_sendiri.sql (4278 chars) ===
+OK 032_profil_sendiri.sql (status 201)
+=== 033_created_by_auth_users.sql (3622 chars) ===
+OK 033_created_by_auth_users.sql (status 201)
+=== 034_perbaiki_audit_role.sql (20852 chars) ===
+OK 034_perbaiki_audit_role.sql (status 201)
+=== 035_perbaiki_audit_s1_s5_s9_s12_s14.sql (13700 chars) ===
+OK 035_perbaiki_audit_s1_s5_s9_s12_s14.sql (status 201)
+=== 036_koreksi_hak_akses_035.sql (1494 chars) ===
+OK 036_koreksi_hak_akses_035.sql (status 201)
+=== 037_perbaiki_audit_s2_s3_s4.sql (5785 chars) ===
+OK 037_perbaiki_audit_s2_s3_s4.sql (status 201)
+=== 038_perbaiki_audit_s7_s8.sql (3609 chars) ===
+OK 038_perbaiki_audit_s7_s8.sql (status 201)
+=== 039_perbaiki_audit_s13_n1.sql (3789 chars) ===
+OK 039_perbaiki_audit_s13_n1.sql (status 201)
+=== 040_longgarkan_check_galeri_url_relatif.sql (1161 chars) ===
+OK 040_longgarkan_check_galeri_url_relatif.sql (status 201)
+=== 041_longgarkan_regex_kunci_push.sql (3877 chars) ===
+OK 041_longgarkan_regex_kunci_push.sql (status 201)
+=== 042_gambar_tugas_materi.sql (2873 chars) ===
+OK 042_gambar_tugas_materi.sql (status 201)
+=== 043_tugas_selesai_per_anak.sql (8667 chars) ===
+OK 043_tugas_selesai_per_anak.sql (status 201)
+=== 044_acara_dan_pengingat_ulangan.sql (5360 chars) ===
+OK 044_acara_dan_pengingat_ulangan.sql (status 201)
+=== 045_kuis_online.sql (20145 chars) ===
+OK 045_kuis_online.sql (status 201)
+=== 046_skb25_ai_fase2.sql (19817 chars) ===
+OK 046_skb25_ai_fase2.sql (status 201)
+=== 047_skb25_ai_fase2_fk_guru.sql (1219 chars) ===
+OK 047_skb25_ai_fase2_fk_guru.sql (status 201)
+=== 048_gambar_multi_tugas_materi.sql (3506 chars) ===
+OK 048_gambar_multi_tugas_materi.sql (status 201)
+=== 049_wali_kelas_bukan_siswa.sql (1636 chars) ===
+OK 049_wali_kelas_bukan_siswa.sql (status 201)
+=== 050_ai_foto_vision.sql (1352 chars) ===
+OK 050_ai_foto_vision.sql (status 201)
+=== 051_role_wakil_ketua_tim_media.sql (12929 chars) ===
+OK 051_role_wakil_ketua_tim_media.sql (status 201)
+=== 052_status_lagu_profil.sql (8944 chars) ===
+OK 052_status_lagu_profil.sql (status 201)
+=== 053_cover_profil.sql (9477 chars) ===
+OK 053_cover_profil.sql (status 201)
+=== SUMMARY ===
+OK 001_schema.sql
+OK 002_profiles_ext.sql
+OK 003_site_settings.sql
+OK 004_site_settings_keys.sql
+OK 005_galeri.sql
+OK 006_foto_anggota.sql
+OK 007_push_subscriptions.sql
+OK 008_push_subscriptions_update.sql
+OK 009_reminder_tugas.sql
+OK 010_prasyarat_kas.sql
+OK 011_paket_a.sql
+OK 012_paket_b.sql
+OK 013_paket_c.sql
+OK 014_paket_d.sql
+OK 015_paket_e.sql
+OK 016_kas_nominal_default.sql
+OK 017_polling_ubah_suara.sql
+OK 020_revert_akun_siswa.sql
+OK 021_kas_cicilan.sql
+OK 022_reminder_mapel.sql
+OK 023_tugas_materi_arsip.sql
+OK 024_presentasi_per_mapel.sql
+OK 025_kritik_saran.sql
+OK 026_bucket_galeri.sql
+OK 027_status_presentasi_publik.sql
+OK 028_member_logins.sql
+OK 029_email_google_terakhir_aktif.sql
+OK 030_peran_pengelola.sql
+OK 031_fix_klaim_nama_dan_trigger_profil.sql
+OK 032_profil_sendiri.sql
+OK 033_created_by_auth_users.sql
+OK 034_perbaiki_audit_role.sql
+OK 035_perbaiki_audit_s1_s5_s9_s12_s14.sql
+OK 036_koreksi_hak_akses_035.sql
+OK 037_perbaiki_audit_s2_s3_s4.sql
+OK 038_perbaiki_audit_s7_s8.sql
+OK 039_perbaiki_audit_s13_n1.sql
+OK 040_longgarkan_check_galeri_url_relatif.sql
+OK 041_longgarkan_regex_kunci_push.sql
+OK 042_gambar_tugas_materi.sql
+OK 043_tugas_selesai_per_anak.sql
+OK 044_acara_dan_pengingat_ulangan.sql
+OK 045_kuis_online.sql
+OK 046_skb25_ai_fase2.sql
+OK 047_skb25_ai_fase2_fk_guru.sql
+OK 048_gambar_multi_tugas_materi.sql
+OK 049_wali_kelas_bukan_siswa.sql
+OK 050_ai_foto_vision.sql
+OK 051_role_wakil_ketua_tim_media.sql
+OK 052_status_lagu_profil.sql
+OK 053_cover_profil.sql

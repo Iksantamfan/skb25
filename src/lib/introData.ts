@@ -1,6 +1,6 @@
 // Data asli untuk kartu mini-UI intro splash v10.45.
 // Semua query memakai client anon yang sama dengan halaman publik
-// (jadwal/tugas/kas/pengumuman/kuis/acara semuanya bisa dibaca publik).
+// (jadwal/tugas/pengumuman/kuis/acara semuanya bisa dibaca publik).
 // Setiap query dibungkus aman: kalau satu tabel gagal / lambat, kartu
 // yang bersangkutan menampilkan teks generik — intro TIDAK PERNAH
 // menunggu data dan TIDAK PERNAH menampilkan data karangan.
@@ -11,15 +11,6 @@ import {
   hariMingguWIB,
   selisihHariWIB,
 } from './waktu'
-import {
-  NOMINAL_IURAN_FALLBACK,
-  bulanSekarang,
-  kurangIuran,
-  parseNominalIuran,
-  statusIuran,
-  totalBayarIuran,
-  type TransaksiIuran,
-} from './kas'
 
 export interface BarisJadwalMini {
   jam: string
@@ -36,11 +27,6 @@ export interface DataIntro {
   /** null = data belum/tidak didapat (kartu tampil generik). */
   tugasAktif: number | null
   tugasTerdekat: { judul: string; mapel: string; deadline: string } | null
-  kasBulanLabel: string
-  kasNominal: number | null
-  kasBelumRp: number | null
-  kasLunasAnak: number | null
-  kasTotalAnak: number | null
   pengumuman: { judul: string; pinned: boolean } | null
   kuisAktif: number | null
   kuisPertama: string | null
@@ -53,11 +39,6 @@ export const DATA_INTRO_AWAL: DataIntro = {
   jadwalBesok: '',
   tugasAktif: null,
   tugasTerdekat: null,
-  kasBulanLabel: '',
-  kasNominal: null,
-  kasBelumRp: null,
-  kasLunasAnak: null,
-  kasTotalAnak: null,
   pengumuman: null,
   kuisAktif: null,
   kuisPertama: null,
@@ -145,47 +126,6 @@ export function pilihJadwal(rows: BarisJadwalMentah[]): {
   return { label, baris, besok }
 }
 
-/**
- * Ringkasan kas bulan berjalan — logika SAMA dengan halaman Kas
- * (KasSection): per anggota, total bayar iuran vs nominal, status
- * turunan, kurang = nominal - total. Murni — bisa dites tanpa Supabase.
- */
-export function ringkasKas(
-  anggota: { id: string }[],
-  iuran: { anggota_id: string; bulan: string; jumlah: number }[],
-  transaksi: TransaksiIuran[],
-  nominalDefault: number,
-): {
-  bulan: string
-  belumRp: number
-  lunasAnak: number
-  totalAnak: number
-} {
-  const bulanSet = new Set(iuran.map((r) => r.bulan))
-  const bulan = [...bulanSet].sort().pop() ?? bulanSekarang()
-  let belumRp = 0
-  let lunasAnak = 0
-  for (const a of anggota) {
-    const baris = iuran.find((r) => r.anggota_id === a.id && r.bulan === bulan)
-    const nominal = baris?.jumlah ?? nominalDefault
-    const total = totalBayarIuran(a.id, bulan, transaksi)
-    const status = statusIuran(total, nominal)
-    if (status === 'lunas') lunasAnak++
-    belumRp += kurangIuran(total, nominal)
-  }
-  return { bulan, belumRp, lunasAnak, totalAnak: anggota.length }
-}
-
-/** "Nov 2026" dari 'YYYY-MM'. */
-export function labelBulanSingkat(bulan: string): string {
-  const [tahun, bln] = bulan.split('-').map(Number)
-  if (!tahun || !bln) return bulan
-  return new Date(tahun, bln - 1, 1).toLocaleDateString('id-ID', {
-    month: 'short',
-    year: 'numeric',
-  })
-}
-
 async function aman<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T | null> {
   try {
     const { data, error } = await p
@@ -204,7 +144,7 @@ async function aman<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Prom
 export async function muatDataIntro(): Promise<DataIntro> {
   if (!isSupabaseConfigured) return DATA_INTRO_AWAL
   const kerja = (async (): Promise<DataIntro> => {
-    const [rJadwal, rTugas, rIuran, rTransaksi, rAnggota, rNominal, rPengumuman, rKuis, rAcara] =
+    const [rJadwal, rTugas, rPengumuman, rKuis, rAcara] =
       await Promise.all([
         aman<{ hari: number; jam_mulai: string; jam_selesai: string; mapel: string; guru: string | null }[]>(
           supabase
@@ -223,16 +163,6 @@ export async function muatDataIntro(): Promise<DataIntro> {
             .select('judul, mapel, deadline')
             .eq('diarsipkan', false)
             .order('deadline', { ascending: true }),
-        ),
-        aman<{ anggota_id: string; bulan: string; jumlah: number }[]>(
-          supabase.from('kas_iuran').select('anggota_id, bulan, jumlah'),
-        ),
-        aman<TransaksiIuran[]>(
-          supabase.from('kas_transaksi').select('id, anggota_id, jenis, jumlah, bulan, tanggal, keterangan'),
-        ),
-        aman<{ id: string; jabatan?: string | null }[]>(supabase.from('profiles').select('id, jabatan')),
-        aman<{ value: string }[]>(
-          supabase.from('site_settings').select('value').eq('key', 'kas_nominal_default').limit(1),
         ),
         aman<{ judul: string; pinned: boolean }[]>(
           supabase
@@ -274,20 +204,6 @@ export async function muatDataIntro(): Promise<DataIntro> {
       hasil.tugasTerdekat = rTugas[0]
         ? { judul: rTugas[0].judul, mapel: rTugas[0].mapel, deadline: rTugas[0].deadline }
         : null
-    }
-
-    if (rIuran && rTransaksi && rAnggota) {
-      const nominalDefault =
-        rNominal && rNominal[0] ? parseNominalIuran(rNominal[0].value) : NOMINAL_IURAN_FALLBACK
-      // Wali Kelas BUKAN siswa: jangan ikut dihitung (dulu total belum
-      // dibayar jadi Rp 480.000, bukan Rp 460.000).
-      const anggotaSiswa = rAnggota.filter((a) => (a.jabatan ?? '').trim().toLowerCase() !== 'wali kelas')
-      const ringkas = ringkasKas(anggotaSiswa, rIuran, rTransaksi, nominalDefault)
-      hasil.kasBulanLabel = labelBulanSingkat(ringkas.bulan)
-      hasil.kasNominal = nominalDefault
-      hasil.kasBelumRp = ringkas.belumRp
-      hasil.kasLunasAnak = ringkas.lunasAnak
-      hasil.kasTotalAnak = ringkas.totalAnak
     }
 
     if (rPengumuman && rPengumuman[0]) {

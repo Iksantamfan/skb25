@@ -34,12 +34,10 @@ import {
   ListChecks,
   Megaphone,
   PartyPopper,
-  Wallet,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
   DATA_INTRO_AWAL,
-  formatRp,
   formatTanggalSingkat,
   muatDataIntro,
   type DataIntro,
@@ -223,10 +221,6 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
   // Logo utuh (842x817, emblem lengkap + tulisan melengkung) — bukan
   // icon-192.png yang motong laurel dan tulisan "SKB 25 JAKARTA".
   const badge = `${import.meta.env.BASE_URL}logo-skb25.jpg`
-  const persenLunas =
-    data.kasTotalAnak && data.kasLunasAnak !== null
-      ? Math.round((data.kasLunasAnak / data.kasTotalAnak) * 100)
-      : 0
 
   return (
     <div
@@ -334,46 +328,6 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
             )}
           </Kartu>
 
-          <Kartu
-            ikon={Wallet}
-            label="Kas"
-            aksen="kuning"
-            penanda="intro-kartu-kas"
-            posisi={{ left: '7%', top: '61%', width: 204, putar: -1.8, z: 10 }}
-            chip={
-              data.kasBulanLabel ? (
-                <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-                  {data.kasBulanLabel}
-                </span>
-              ) : undefined
-            }
-            tundaMs={240}
-            layangDur="3.5s"
-            layangDelay="0.15s"
-          >
-            {data.kasBelumRp !== null ? (
-              <div>
-                <p className="font-display text-[22px] font-bold leading-tight text-slate-900">
-                  {formatRp(data.kasBelumRp)}
-                </p>
-                <p className="text-[11px] text-slate-600">belum dibayar</p>
-                {data.kasTotalAnak !== null && data.kasTotalAnak > 0 && (
-                  <>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
-                      <div className="h-full rounded-full bg-amber-500" style={{ width: `${persenLunas}%` }} />
-                    </div>
-                    <p className="mt-1 text-[11px] text-slate-600">
-                      {data.kasLunasAnak ?? 0} dari {data.kasTotalAnak} sudah lunas
-                    </p>
-                  </>
-                )}
-              </div>
-            ) : (
-              <p className="text-[12px] leading-snug text-slate-600">
-                Iuran {data.kasNominal ? formatRp(data.kasNominal) : 'Rp 20.000'} / bulan
-              </p>
-            )}
-          </Kartu>
         </div>
       )}
 
@@ -399,7 +353,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
                 </p>
               </div>
             ) : (
-              <p className="text-[12px] leading-snug text-slate-600">Kuis online kelas</p>
+              <p className="text-[12px] leading-snug text-slate-600">Kuis online sekolah</p>
             )}
           </Kartu>
 
@@ -425,7 +379,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
                 {data.pengumuman.judul}
               </p>
             ) : (
-              <p className="text-[12px] leading-snug text-slate-600">Info terbaru kelas</p>
+              <p className="text-[12px] leading-snug text-slate-600">Info terbaru sekolah</p>
             )}
           </Kartu>
 
@@ -448,7 +402,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
                 </p>
               </div>
             ) : (
-              <p className="text-[12px] leading-snug text-slate-600">Acara &amp; pengingat ulangan</p>
+              <p className="text-[12px] leading-snug text-slate-600">Acara sekolah</p>
             )}
           </Kartu>
 
@@ -466,7 +420,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
                 <div className="glass overflow-hidden !rounded-3xl p-2">
                   <img src={foto} alt="Foto bersama SKB 25" className="h-20 w-full object-contain" />
                   <p className="pb-1 pt-1.5 text-center text-[11px] font-semibold text-slate-600">
-                    SKB 25, SKB
+                    SKB 25, Jakarta
                   </p>
                 </div>
               </div>

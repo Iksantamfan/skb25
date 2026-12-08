@@ -3,7 +3,6 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
   Camera,
-  Check,
   ChevronDown,
   FileQuestion,
   ListChecks,
@@ -13,7 +12,6 @@ import {
   Trash2,
   Upload,
   UserRound,
-  Wallet,
 } from 'lucide-react'
 import { InstagramIcon } from '../components/icons'
 import { useAuth } from '../context/AuthContext'
@@ -23,17 +21,6 @@ import {
   muatSelesaiSaya,
   tandaiSelesai,
 } from '../lib/tugasSelesai'
-import {
-  NOMINAL_IURAN_FALLBACK,
-  LABEL_STATUS_IURAN,
-  bulanSekarang,
-  kurangIuran,
-  labelBulan,
-  namaBulanSaja,
-  riwayatIuran,
-  statusIuran,
-  totalBayarIuran,
-} from '../lib/kas'
 import {
   cariLaguItunes,
   daftarLagu,
@@ -100,11 +87,6 @@ function formatBergabung(iso: string): string {
   })
 }
 
-function rupiah(n: number): string {
-  // Sama seperti halaman Kas: "Rp20.000", tanpa spasi.
-  return `Rp${n.toLocaleString('id-ID')}`
-}
-
 /** Inisial dari nama, maks 2 huruf, untuk avatar tanpa foto. */
 function inisial(nama: string): string {
   const kata = nama.trim().split(/\s+/).filter(Boolean)
@@ -130,7 +112,7 @@ type FilterTugas = 'semua' | 'belum' | 'sudah'
 /**
  * Halaman profil sendiri (v10.26, masukan Pak Fariz #3) — mengikuti UI
  * prototipe yang disetujui Iksan: hero cover + avatar, Lagu Favorit,
- * Kas Saya, Tugas Saya, dan form Atur Profil. Bedanya dengan prototipe:
+ * Tugas Saya, dan form Atur Profil. Bedanya dengan prototipe:
  * tidak ada dropdown "Pratinjau sebagai" — halaman selalu menampilkan
  * profil anggota yang sedang login, dengan DATA ASLI dari database.
  * Centang tugas per anak (DB, v10.35): tercatat atas nama di akun —
@@ -145,20 +127,6 @@ export default function ProfilPage() {
   const [memuat, setMemuat] = useState(true)
   const [gagal, setGagal] = useState<string | null>(null)
 
-  const [iuranRows, setIuranRows] = useState<
-    { id: string; anggota_id: string; bulan: string; jumlah: number; status: string }[]
-  >([])
-  const [transaksi, setTransaksi] = useState<
-    {
-      id: string
-      jenis: string
-      jumlah: number
-      tanggal: string
-      keterangan: string | null
-      anggota_id: string | null
-      bulan: string | null
-    }[]
-  >([])
   const [tugasRows, setTugasRows] = useState<Tugas[]>([])
   const [selesaiSet, setSelesaiSet] = useState<Set<string>>(new Set())
   const [filter, setFilter] = useState<FilterTugas>('semua')
@@ -269,7 +237,7 @@ export default function ProfilPage() {
     if (!memberId) return
     setMemuat(true)
     setGagal(null)
-    const [profilRes, tugasRes, selesaiRes, iuranRes, trxRes, kuisJawabanRes, kuisRes] =
+    const [profilRes, tugasRes, selesaiRes, kuisJawabanRes, kuisRes] =
       await Promise.all([
         supabase
           .from('profiles')
@@ -285,16 +253,6 @@ export default function ProfilPage() {
           .order('deadline', { ascending: true }),
         // v10.35: status selesai dari DB (akun ini) — bukan per perangkat.
         muatSelesaiSaya(),
-        supabase
-          .from('kas_iuran')
-          .select('id, anggota_id, bulan, jumlah, status')
-          .eq('anggota_id', memberId),
-        supabase
-          .from('kas_transaksi')
-          .select('id, jenis, jumlah, tanggal, keterangan, anggota_id, bulan')
-          .eq('anggota_id', memberId)
-          .eq('jenis', 'masuk')
-          .order('tanggal', { ascending: false }),
         // v10.37: riwayat kuis saya — RLS hanya mengembalikan baris sendiri.
         supabase
           .from('kuis_jawaban')
@@ -316,30 +274,6 @@ export default function ProfilPage() {
       setTugasRows(tugasRes.data as Tugas[])
     }
     setSelesaiSet(selesaiRes)
-    if (!iuranRes.error && iuranRes.data) {
-      setIuranRows(
-        iuranRes.data as {
-          id: string
-          anggota_id: string
-          bulan: string
-          jumlah: number
-          status: string
-        }[],
-      )
-    }
-    if (!trxRes.error && trxRes.data) {
-      setTransaksi(
-        trxRes.data as {
-          id: string
-          jenis: string
-          jumlah: number
-          tanggal: string
-          keterangan: string | null
-          anggota_id: string | null
-          bulan: string | null
-        }[],
-      )
-    }
     // v10.37: riwayat kuis — gabung judul/mapel dari tabel kuis.
     if (!kuisJawabanRes.error && kuisJawabanRes.data) {
       const petaKuis = new Map(
@@ -457,9 +391,9 @@ export default function ProfilPage() {
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-[var(--text)]">
-              Akun ini untuk wali kelas. Guru bisa membantu membuat materi, kuis, acara, dan ulangan lewat
-              Dashboard. Akun Guru bukan admin penuh: tidak mengelola kas, anggota,
-              atau pengaturan situs.
+              Akun ini untuk wali kelas. Guru bisa membantu membuat materi, kuis, acara, dan prestasi lewat
+              Dashboard. Akun Guru bukan admin penuh: tidak mengelola
+              pengaturan situs.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link
@@ -478,22 +412,6 @@ export default function ProfilPage() {
     )
   }
   if (!memberLogin) return <Navigate to="/" replace />
-
-  // ---- Kas saya (status turunan dari pembayaran, seperti halaman Kas) ----
-  const bulanIni = bulanSekarang()
-  const iuranBulanIni = iuranRows.find((r) => r.bulan === bulanIni)
-  const nominal = iuranBulanIni?.jumlah ?? NOMINAL_IURAN_FALLBACK
-  const totalBayar = memberId
-    ? totalBayarIuran(memberId, bulanIni, transaksi)
-    : 0
-  const statusKas = statusIuran(totalBayar, nominal)
-  const sisaBayar = kurangIuran(totalBayar, nominal)
-  const persenBayar =
-    nominal > 0 ? Math.min(100, Math.round((totalBayar / nominal) * 100)) : 0
-  const nominalPerBulan = new Map(iuranRows.map((r) => [r.bulan, r.jumlah]))
-  const riwayat = memberId
-    ? riwayatIuran(memberId, transaksi, nominalPerBulan, NOMINAL_IURAN_FALLBACK)
-    : []
 
   // ---- Tugas saya ----
   const tugasSelesai = tugasRows.filter((t) => selesaiSet.has(t.id)).length
@@ -1165,27 +1083,13 @@ export default function ProfilPage() {
                   Bergabung: {profil ? formatBergabung(profil.created_at) : '—'}
                 </p>
 
-                <div className="mt-4 grid grid-cols-3 gap-2">
+                <div className="mt-4 grid grid-cols-2 gap-2">
                   <div className="rounded-2xl bg-white/60 px-2 py-3 text-center shadow-sm">
                     <p className="text-[22px] font-extrabold leading-none text-[var(--text)]">
                       {tugasSelesai}/{tugasRows.length}
                     </p>
                     <p className="mt-1 text-xs font-semibold text-[var(--text-muted)]">
                       Tugas Selesai
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-white/60 px-2 py-3 text-center shadow-sm">
-                    <p
-                      className={`text-[22px] font-extrabold leading-none ${
-                        statusKas === 'lunas'
-                          ? 'text-teal-700'
-                          : 'text-amber-700'
-                      }`}
-                    >
-                      {LABEL_STATUS_IURAN[statusKas]}
-                    </p>
-                    <p className="mt-1 text-xs font-semibold text-[var(--text-muted)]">
-                      Status Kas
                     </p>
                   </div>
                   <div className="rounded-2xl bg-white/60 px-2 py-3 text-center shadow-sm">
@@ -1374,135 +1278,6 @@ export default function ProfilPage() {
                   {tautanLaguError && (
                     <p role="alert" className="mt-2 text-sm text-red-600">
                       {tautanLaguError}
-                    </p>
-                  )}
-                </div>
-              </section>
-
-              {/* ===== Kas Saya ===== */}
-              <section
-                aria-label="Kas saya"
-                className="glass !rounded-[20px] p-5"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-                    <Wallet className="h-5 w-5" aria-hidden />
-                  </span>
-                  <div>
-                    <h2 className="text-lg font-extrabold text-[var(--text)]">
-                      Kas Saya
-                    </h2>
-                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                      Iuran kelas {rupiah(nominal)} per anak. Status di bawah
-                      ini yang dicatat bendahara (Khanza &amp; Padma).
-                    </p>
-                  </div>
-                </div>
-
-                <div
-                  className={`mt-4 rounded-2xl px-4 py-3 ${
-                    statusKas === 'lunas'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : statusKas === 'cicil'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-red-100 text-red-800'
-                  }`}
-                >
-                  <p className="flex items-center gap-2 text-base font-extrabold">
-                    {statusKas === 'lunas' && (
-                      <Check className="h-5 w-5" aria-hidden />
-                    )}
-                    {LABEL_STATUS_IURAN[statusKas]} — {labelBulan(bulanIni)}
-                  </p>
-                  <p className="mt-0.5 text-sm">
-                    {statusKas === 'lunas'
-                      ? 'Iuran kas kamu udah beres. Makasih!'
-                      : statusKas === 'cicil'
-                        ? `Kamu baru bayar ${rupiah(totalBayar)} dari ${rupiah(nominal)} — sisa ${rupiah(sisaBayar)}.`
-                        : `Kamu belum bayar iuran bulan ini (${rupiah(nominal)}).`}
-                  </p>
-                </div>
-
-                <dl className="mt-4 space-y-2 text-sm">
-                  <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--divider)] pb-2">
-                    <dt className="font-semibold text-[var(--text-muted)]">
-                      Total iuran
-                    </dt>
-                    <dd className="font-bold text-[var(--text)]">
-                      {rupiah(nominal)}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--divider)] pb-2">
-                    <dt className="font-semibold text-[var(--text-muted)]">
-                      Sudah dibayar
-                    </dt>
-                    <dd className="font-bold text-[var(--text)]">
-                      {rupiah(totalBayar)}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="font-semibold text-[var(--text-muted)]">
-                      Sisa
-                    </dt>
-                    <dd className="font-bold text-[var(--text)]">
-                      {rupiah(sisaBayar)}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="mt-3">
-                  <div
-                    className="h-2 overflow-hidden rounded-full bg-white/70"
-                    role="progressbar"
-                    aria-valuenow={persenBayar}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label="Progress pembayaran iuran"
-                  >
-                    <div
-                      className="h-full rounded-full bg-[var(--teal-solid)] transition-all"
-                      style={{ width: `${persenBayar}%` }}
-                    />
-                  </div>
-                  <p className="mt-1 text-xs font-semibold text-[var(--text-muted)]">
-                    {persenBayar}% terbayar
-                  </p>
-                </div>
-
-                <div className="mt-4">
-                  <p className="text-sm font-extrabold text-[var(--text)]">
-                    Riwayat pembayaran
-                  </p>
-                  {transaksi.length === 0 ? (
-                    <p className="mt-1.5 text-sm text-[var(--text-muted)]">
-                      Belum ada pembayaran tercatat.
-                    </p>
-                  ) : (
-                    <ul className="mt-2 space-y-2">
-                      {transaksi.slice(0, 5).map((trx) => (
-                        <li
-                          key={trx.id}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-white/60 px-3 py-2 text-sm shadow-sm"
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate font-semibold text-[var(--text)]">
-                              Iuran kas{' '}
-                              {trx.bulan ? namaBulanSaja(trx.bulan) : ''}
-                            </span>
-                            <span className="block text-xs text-[var(--text-muted)]">
-                              {formatTanggal(trx.tanggal)}
-                            </span>
-                          </span>
-                          <span className="shrink-0 font-bold text-[var(--text)]">
-                            {rupiah(trx.jumlah)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {riwayat.length > 1 && (
-                    <p className="mt-2 text-xs text-[var(--text-muted)]">
-                      Total {riwayat.length} bulan tercatat.
                     </p>
                   )}
                 </div>

@@ -34,6 +34,7 @@ import {
   ListChecks,
   Megaphone,
   PartyPopper,
+  Trophy,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -266,7 +267,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
             label="Jadwal"
             aksen="biru"
             penanda="intro-kartu-jadwal"
-            posisi={{ left: '4%', top: '9%', width: 232, putar: -2.5, z: 10 }}
+            posisi={{ left: '4%', top: '8%', width: 264, putar: -2.5, z: 10 }}
             chip={
               data.jadwalLabel ? (
                 <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">
@@ -298,7 +299,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
             label="Tugas"
             aksen="merah"
             penanda="intro-kartu-tugas"
-            posisi={{ right: '4%', top: '34%', width: 172, putar: 2, z: 20 }}
+            posisi={{ right: '4%', top: '33%', width: 208, putar: 2, z: 20 }}
             chip={
               data.tugasAktif !== null ? (
                 <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">
@@ -328,6 +329,25 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
             )}
           </Kartu>
 
+          <Kartu
+            ikon={Trophy}
+            label="Prestasi"
+            aksen="kuning"
+            penanda="intro-kartu-prestasi"
+            posisi={{ left: '5%', top: '60%', width: 264, putar: -1.5, z: 15 }}
+            tundaMs={240}
+            layangDur="3.3s"
+            layangDelay="0.2s"
+          >
+            {data.prestasi ? (
+              <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-slate-900">
+                {data.prestasi}
+              </p>
+            ) : (
+              <p className="text-[12px] leading-snug text-slate-600">Prestasi siswa SKB 25</p>
+            )}
+          </Kartu>
+
         </div>
       )}
 
@@ -339,7 +359,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
             label="Kuis"
             aksen="oranye"
             penanda="intro-kartu-kuis"
-            posisi={{ right: '4%', top: '6%', width: 150, putar: 2.5, z: 10 }}
+            posisi={{ left: '4%', top: '7%', width: 150, putar: -2.5, z: 10 }}
             tundaMs={160}
             layangDur="2.9s"
             layangDelay="0.5s"
@@ -362,7 +382,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
             label="Pengumuman"
             aksen="mawar"
             penanda="intro-kartu-pengumuman"
-            posisi={{ left: '3%', top: '49%', width: 180, putar: -2.2, z: 15 }}
+            posisi={{ right: '4%', top: '7%', width: 180, putar: 2.2, z: 15 }}
             chip={
               data.pengumuman?.pinned ? (
                 <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
@@ -388,7 +408,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
             label="Acara"
             aksen="hijau"
             penanda="intro-kartu-acara"
-            posisi={{ right: '4%', top: '54%', width: 158, putar: 1.8, z: 15 }}
+            posisi={{ left: 'calc(50% - 110px)', top: '68%', width: 220, putar: -1, z: 15 }}
             tundaMs={320}
             layangDur="3.1s"
             layangDelay="0.45s"
@@ -406,11 +426,11 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
             )}
           </Kartu>
 
-          {/* Dinaikkan ke top: 70% agar tidak nabrak tombol Lewati di bottom-6 */}
+          {/* Foto guru/staf BESAR di tengah, dikelilingi 3 kartu */}
           <div
             data-testid="intro-kartu-foto"
             className="absolute"
-            style={{ left: '26%', top: '70%', width: 182, transform: 'rotate(1deg)', zIndex: 10 }}
+            style={{ left: '50%', top: '30%', width: 300, transform: 'translateX(-50%) rotate(1deg)', zIndex: 10 }}
           >
             <div className="intro-pop" style={{ animationDelay: '400ms' }}>
               <div
@@ -418,7 +438,7 @@ export default function IntroSplash({ onSelesai }: { onSelesai: () => void }) {
                 style={{ '--layang-dur': '3.6s', '--layang-delay': '0.1s' } as CSSProperties}
               >
                 <div className="glass overflow-hidden !rounded-3xl p-2">
-                  <img src={foto} alt="Foto bersama SKB 25" className="h-20 w-full object-contain" />
+                  <img src={foto} alt="Foto bersama SKB 25" className="h-44 w-full object-contain md:h-52" />
                   <p className="pb-1 pt-1.5 text-center text-[11px] font-semibold text-slate-600">
                     SKB 25, Jakarta
                   </p>

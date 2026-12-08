@@ -30,6 +30,8 @@ export interface DataIntro {
   pengumuman: { judul: string; pinned: boolean } | null
   kuisAktif: number | null
   kuisPertama: string | null
+  /** Judul prestasi terbaru (null = belum/tidak didapat). */
+  prestasi: string | null
   acara: { judul: string; tanggal: string; lokasi: string | null } | null
 }
 
@@ -42,6 +44,7 @@ export const DATA_INTRO_AWAL: DataIntro = {
   pengumuman: null,
   kuisAktif: null,
   kuisPertama: null,
+  prestasi: null,
   acara: null,
 }
 
@@ -144,7 +147,7 @@ async function aman<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Prom
 export async function muatDataIntro(): Promise<DataIntro> {
   if (!isSupabaseConfigured) return DATA_INTRO_AWAL
   const kerja = (async (): Promise<DataIntro> => {
-    const [rJadwal, rTugas, rPengumuman, rKuis, rAcara] =
+    const [rJadwal, rTugas, rPengumuman, rKuis, rPrestasi, rAcara] =
       await Promise.all([
         aman<{ hari: number; jam_mulai: string; jam_selesai: string; mapel: string; guru: string | null }[]>(
           supabase
@@ -180,6 +183,13 @@ export async function muatDataIntro(): Promise<DataIntro> {
             .eq('diarsipkan', false)
             .order('created_at', { ascending: false }),
         ),
+        aman<{ judul: string }[]>(
+          supabase
+            .from('prestasi')
+            .select('judul')
+            .order('created_at', { ascending: false })
+            .limit(1),
+        ),
         aman<{ judul: string; tanggal_mulai: string; lokasi: string | null }[]>(
           supabase
             .from('acara')
@@ -213,6 +223,10 @@ export async function muatDataIntro(): Promise<DataIntro> {
     if (rKuis) {
       hasil.kuisAktif = rKuis.length
       hasil.kuisPertama = rKuis[0]?.judul ?? null
+    }
+
+    if (rPrestasi && rPrestasi[0]) {
+      hasil.prestasi = rPrestasi[0].judul
     }
 
     if (rAcara) {

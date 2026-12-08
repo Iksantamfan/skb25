@@ -48,7 +48,6 @@ import { usePemutarLagu } from '../lib/usePemutarLagu'
 import KartuLagu, { useMetaSpotify } from '../components/KartuLagu'
 import { selisihHariWIB } from '../lib/waktu'
 import { normalisasiInstagram } from '../lib/sosmed'
-import { kecilkanGambar } from './Anggota'
 import { kecilkanGambar as kecilkanGambarBesar } from '../lib/gambar'
 import { buatIdUnik } from '../lib/gambar'
 import BannerProfil from '../components/BannerProfil'
@@ -436,7 +435,7 @@ export default function ProfilPage() {
   }
   if (!user) return <Navigate to="/login" replace />
   if (roles.includes('admin')) {
-    return <Navigate to="/dashboard/anggota" replace />
+    return <Navigate to="/dashboard" replace />
   }
   // v10.40: Guru (via user_roles, bukan profiles) tidak punya profil
   // siswa — tampilkan kartu minimal, bukan /pilih-nama.
@@ -567,7 +566,7 @@ export default function ProfilPage() {
     setFotoError(null)
     setMengunggahFoto(true)
     try {
-      const blob = await kecilkanGambar(file)
+      const blob = await kecilkanGambarBesar(file, 1024, 0.85)
       const namaFile = `${memberId}/${buatIdUnik()}.jpg`
       const { error: upErr } = await supabase.storage
         .from('foto-anggota')

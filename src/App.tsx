@@ -25,11 +25,7 @@ import JadwalPage from './pages/Jadwal'
 import MateriPage from './pages/Materi'
 import TugasPage from './pages/Tugas'
 import ArsipPage from './pages/Arsip'
-import AnggotaPage from './pages/Anggota'
 import GaleriPage from './pages/Galeri'
-import PiketPage from './pages/Piket'
-import KasPage from './pages/Kas'
-import CountdownPage from './pages/Countdown'
 import AcaraPage from './pages/Acara'
 import PrestasiPage from './pages/Prestasi'
 import StrukturPage from './pages/Struktur'
@@ -49,7 +45,6 @@ import PublicLayarPage from './pages/public/Layar'
 import PublicAturanPage from './pages/public/Aturan'
 import PublicPollingPage from './pages/public/Polling'
 import PublicPrivasiPage from './pages/public/Privasi'
-import TautanAdminPage from './pages/Tautan'
 import AturanAdminPage from './pages/Aturan'
 import PollingAdminPage from './pages/Polling'
 import KuisPage from './pages/Kuis'
@@ -199,51 +194,11 @@ function AnimatedRoutes() {
             }
           />
           <Route
-            path="/dashboard/anggota"
-            element={
-              <DashboardRoute>
-                <Layout>
-                  <AnggotaPage />
-                </Layout>
-              </DashboardRoute>
-            }
-          />
-          <Route
             path="/dashboard/galeri"
             element={
               <DashboardRoute>
                 <Layout>
                   <GaleriPage />
-                </Layout>
-              </DashboardRoute>
-            }
-          />
-          <Route
-            path="/dashboard/piket"
-            element={
-              <DashboardRoute>
-                <Layout>
-                  <PiketPage />
-                </Layout>
-              </DashboardRoute>
-            }
-          />
-          <Route
-            path="/dashboard/kas"
-            element={
-              <DashboardRoute>
-                <Layout>
-                  <KasPage />
-                </Layout>
-              </DashboardRoute>
-            }
-          />
-          <Route
-            path="/dashboard/ulangan"
-            element={
-              <DashboardRoute>
-                <Layout>
-                  <CountdownPage />
                 </Layout>
               </DashboardRoute>
             }
@@ -294,16 +249,6 @@ function AnimatedRoutes() {
               <DashboardRoute>
                 <Layout>
                   <StrukturPage />
-                </Layout>
-              </DashboardRoute>
-            }
-          />
-          <Route
-            path="/dashboard/tautan"
-            element={
-              <DashboardRoute>
-                <Layout>
-                  <TautanAdminPage />
                 </Layout>
               </DashboardRoute>
             }

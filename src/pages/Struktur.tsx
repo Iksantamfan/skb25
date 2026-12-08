@@ -57,7 +57,7 @@ export default function StrukturPage() {
         setStatus('ready');
         return;
       }
-      setErrorMsg('Struktur kelas tidak bisa dimuat. Periksa koneksi lalu coba lagi.');
+      setErrorMsg('Struktur sekolah tidak bisa dimuat. Periksa koneksi lalu coba lagi.');
       setStatus('error');
       return;
     }
@@ -162,7 +162,7 @@ export default function StrukturPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       <PageHeader
-        title="Struktur Kelas"
+        title="Struktur Sekolah"
         description="Bagan organisasi kelas, dari ketua sampai seksi. Ketuk salah satu kartu untuk melihat detailnya."
         action={
           bolehUbah ? (
@@ -176,7 +176,7 @@ export default function StrukturPage() {
 
       {status === 'loading' ? (
         <div className="mt-10">
-          <LoadingSpinner label="Memuat struktur kelas..." />
+          <LoadingSpinner label="Memuat struktur sekolah..." />
         </div>
       ) : status === 'error' ? (
         <div className="mt-10">

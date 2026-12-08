@@ -95,9 +95,9 @@ export default function AcaraSection() {
           transition={{ duration: 0.4 }}
         >
           <SectionHeading
-            eyebrow={teks('acara_eyebrow', 'Acara Kelas')}
-            title={teks('acara_title', 'Acara Kelas')}
-            description={teks('acara_desc', 'Kegiatan kelas di luar jadwal pelajaran — rapat, lomba, kunjungan, dan lainnya.')}
+            eyebrow={teks('acara_eyebrow', 'Acara Sekolah')}
+            title={teks('acara_title', 'Acara Sekolah')}
+            description={teks('acara_desc', 'Kegiatan sekolah di luar jadwal pelajaran — rapat, lomba, kunjungan, dan lainnya.')}
           />
 
           {memuat && (
@@ -130,7 +130,7 @@ export default function AcaraSection() {
               <EmptyState
                 icon={<CalendarClock className="h-8 w-8 text-[var(--teal)]" aria-hidden />}
                 title="Belum ada acara"
-                description="Acara kelas akan muncul di sini setelah pengurus kelas menambahkannya."
+                description="Acara sekolah akan muncul di sini setelah pengurus menambahkannya."
               />
             </div>
           )}

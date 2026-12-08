@@ -153,7 +153,7 @@ export default function PengumumanSection({ limit }: { limit?: number }) {
           <EmptyState
             icon={<Megaphone className="h-8 w-8 text-sky-600" aria-hidden="true" />}
             title="Belum ada pengumuman"
-            description="Pengumuman kelas akan muncul di sini setelah ditambahkan."
+            description="Pengumuman sekolah akan muncul di sini setelah ditambahkan."
           />
         ) : (
           <div className="space-y-4">

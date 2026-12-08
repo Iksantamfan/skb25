@@ -48,7 +48,7 @@ const BAR_ITEMS: EntriMenu[] = [
   { to: '/', label: 'Beranda', icon: Home },
   { to: '/tentang', label: 'Info', icon: Info },
   { to: '/jadwal', label: 'Jadwal', icon: CalendarDays },
-  { href: 'https://absensiswa25.blogspot.com/', label: 'Presensi Siswa', icon: ClipboardCheck },
+  { href: 'https://absensiswa25.blogspot.com/', label: 'Presensi', icon: ClipboardCheck },
 ]
 
 const SHEET_SECTIONS: { judul: string; items: EntriMenu[] }[] = [
@@ -216,7 +216,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         'content',
         teks(
           'site_desc',
-          'Website SKB 25 SKB: satu kelas, banyak cerita. Lihat pengumuman, jadwal pelajaran, piket, galeri, dan kas kelas.',
+          'Website resmi Sanggar Kegiatan Belajar 25: pengumuman, jadwal pelajaran, galeri, prestasi, dan informasi sekolah.',
         ),
       )
     }
@@ -370,7 +370,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             const Icon = item.icon
             const active = item.to !== undefined && isActive(item.to)
             const cls =
-              'flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[12px] font-semibold ' +
+              'flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-1 py-1.5 text-[12px] font-semibold ' +
               (active
                 ? 'bg-white/85 text-[var(--teal)] shadow-sm'
                 : 'text-[var(--text-muted)]')

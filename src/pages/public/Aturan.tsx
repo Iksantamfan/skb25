@@ -44,8 +44,8 @@ export default function AturanPage() {
   return (
     <SectionShell>
       <SectionHeading
-        eyebrow={teks('aturan_eyebrow', 'Aturan Kelas')}
-        title={teks('aturan_title', 'Aturan Kelas')}
+        eyebrow={teks('aturan_eyebrow', 'Aturan Sekolah')}
+        title={teks('aturan_title', 'Aturan Sekolah')}
         description={teks(
           'aturan_desc',
           'Aturan yang disepakati bersama, dibaca dulu sebelum protes.',

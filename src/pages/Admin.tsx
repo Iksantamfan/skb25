@@ -3,7 +3,7 @@ import { ShieldAlert, UserPlus, Users, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import { ALL_ROLES, can, ROLE_LABELS } from '../lib/roles'
-import type { KasLog, Profile, Role } from '../lib/types'
+import type { Profile, Role } from '../lib/types'
 import {
   Badge,
   Button,
@@ -19,28 +19,12 @@ interface UserWithRoles {
   roles: Role[]
 }
 
-interface LogWithName extends KasLog {
-  nama: string
-}
-
 type LoadStatus = 'loading' | 'ok' | 'empty' | 'error'
-
-function formatWaktu(iso: string): string {
-  return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso))
-}
 
 export default function AdminPage() {
   const { roles, notConfigured } = useAuth()
   const [users, setUsers] = useState<UserWithRoles[]>([])
   const [usersStatus, setUsersStatus] = useState<LoadStatus>('loading')
-  const [logs, setLogs] = useState<LogWithName[]>([])
-  const [logsStatus, setLogsStatus] = useState<LoadStatus>('loading')
   const [addRoleFor, setAddRoleFor] = useState<Record<string, Role>>({})
   const [actionError, setActionError] = useState('')
   const [busyUser, setBusyUser] = useState<string | null>(null)
@@ -81,44 +65,10 @@ export default function AdminPage() {
     setUsersStatus('ok')
   }, [])
 
-  const loadLogs = useCallback(async () => {
-    setLogsStatus('loading')
-    const [logsRes, profilesRes] = await Promise.all([
-      supabase
-        .from('kas_log')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(50),
-      supabase.from('profiles').select('id, nama'),
-    ])
-    if (logsRes.error) {
-      setLogsStatus('error')
-      return
-    }
-    const rows = (logsRes.data ?? []) as KasLog[]
-    if (rows.length === 0) {
-      setLogsStatus('empty')
-      setLogs([])
-      return
-    }
-    const names = new Map<string, string>()
-    for (const p of (profilesRes.data ?? []) as { id: string; nama: string }[]) {
-      names.set(p.id, p.nama)
-    }
-    setLogs(
-      rows.map((row) => ({
-        ...row,
-        nama: row.user_id ? (names.get(row.user_id) ?? 'Pengguna tidak dikenal') : 'Sistem',
-      })),
-    )
-    setLogsStatus('ok')
-  }, [])
-
   useEffect(() => {
     if (notConfigured || !isAdmin) return
     void loadUsers()
-    void loadLogs()
-  }, [notConfigured, isAdmin, loadUsers, loadLogs])
+  }, [notConfigured, isAdmin, loadUsers])
 
   if (notConfigured) return <NotConfigured />
 
@@ -127,7 +77,7 @@ export default function AdminPage() {
       <EmptyState
         icon={<ShieldAlert className="h-6 w-6" />}
         title="Tidak ada akses"
-        description="Halaman ini hanya untuk admin kelas. Kalau kamu merasa ini keliru, hubungi admin kelas."
+        description="Halaman ini hanya untuk admin. Kalau kamu merasa ini keliru, hubungi admin."
       />
     )
   }
@@ -166,7 +116,7 @@ export default function AdminPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Admin"
-        description="Kelola role pengguna dan pantau log aktivitas kas kelas."
+        description="Kelola role pengguna."
       />
 
       {actionError && (
@@ -276,47 +226,6 @@ export default function AdminPage() {
         )}
       </section>
 
-      <section>
-        <h2 className="mb-3 text-lg font-bold">Log aktivitas kas</h2>
-        {logsStatus === 'loading' && <LoadingSpinner label="Memuat log..." />}
-        {logsStatus === 'error' && (
-          <EmptyState
-            title="Gagal memuat log"
-            description="Coba muat ulang halaman. Kalau masih gagal, periksa koneksi internet kamu."
-            action={<Button onClick={() => void loadLogs()}>Coba lagi</Button>}
-          />
-        )}
-        {logsStatus === 'empty' && (
-          <EmptyState
-            title="Belum ada log aktivitas"
-            description="Setiap perubahan kas yang dicatat akan muncul di sini."
-          />
-        )}
-        {logsStatus === 'ok' && (
-          <Card className="p-0">
-            <ul className="divide-y divide-[var(--border)]">
-              {logs.map((log) => (
-                <li key={log.id} className="flex flex-wrap items-start justify-between gap-2 px-5 py-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold">{log.aksi}</p>
-                    {log.detail && (
-                      <p className="mt-0.5 text-sm text-[var(--text-muted)]">
-                        {log.detail}
-                      </p>
-                    )}
-                    <p className="mt-0.5 text-sm text-[var(--text-muted)]">
-                      oleh {log.nama}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-sm text-[var(--text-muted)]">
-                    {formatWaktu(log.created_at)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
-      </section>
     </div>
   )
 }

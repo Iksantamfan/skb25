@@ -152,7 +152,7 @@ export default function AturanPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       <PageHeader
-        title="Aturan Kelas"
+        title="Aturan Sekolah"
         description="Aturan yang disepakati bersama, tampil di halaman Aturan."
         action={
           <Button onClick={bukaTambah}>

@@ -185,7 +185,7 @@ create trigger polling_suara_cek_tunggal
 -- ============================================================================
 insert into public.site_settings (key, value) values
   ('polling_eyebrow', 'Jajak Pendapat'),
-  ('polling_title', 'Polling Kelas'),
+  ('polling_title', 'Polling Sekolah'),
   ('polling_desc', 'Suara kamu dihitung, tanpa perlu login. Hasil terlihat setelah kamu memilih atau setelah polling ditutup.'),
-  ('pintasan_polling_desc', 'Ikut jajak pendapat kelas')
+  ('pintasan_polling_desc', 'Ikut jajak pendapat siswa')
 on conflict (key) do nothing;

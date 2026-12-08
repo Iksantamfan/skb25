@@ -261,7 +261,7 @@ export default function StrukturSection() {
       .select('*')
       .order('urutan', { ascending: true })
     if (error) {
-      setErrorMsg('Struktur kelas tidak bisa dimuat. Periksa koneksi lalu coba lagi.')
+      setErrorMsg('Struktur sekolah tidak bisa dimuat. Periksa koneksi lalu coba lagi.')
       setStatus('error')
       return
     }
@@ -280,12 +280,12 @@ export default function StrukturSection() {
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <SectionHeading
           eyebrow={teks('struktur_eyebrow', 'Organisasi')}
-          title={teks('struktur_title', 'Struktur Kelas')}
-          description={teks('struktur_desc', 'Siapa mengurus apa di kelas ini, dari wali kelas sampai pengurus harian.')}
+          title={teks('struktur_title', 'Struktur Sekolah')}
+          description={teks('struktur_desc', 'Struktur organisasi SKB 25, dari pembina sampai peserta didik.')}
         />
 
         {status === 'loading' ? (
-          <LoadingSpinner label="Memuat struktur kelas..." />
+          <LoadingSpinner label="Memuat struktur sekolah..." />
         ) : status === 'error' ? (
           <EmptyState
             icon={<Network className="h-8 w-8 text-red-500" aria-hidden="true" />}
@@ -304,7 +304,7 @@ export default function StrukturSection() {
         ) : items.length === 0 ? (
           <EmptyState
             icon={<Network className="h-8 w-8 text-sky-600" aria-hidden="true" />}
-            title="Belum ada struktur kelas"
+            title="Belum ada struktur sekolah"
             description="Struktur kelas akan muncul di sini setelah ditambahkan."
           />
         ) : (

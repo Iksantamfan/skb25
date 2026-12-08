@@ -32,13 +32,13 @@ type EntriPintasan =
 const PINTASAN: EntriPintasan[] = [
   { to: '/jadwal', label: 'Jadwal', descKey: 'pintasan_jadwal_desc', descFallback: 'Jadwal pelajaran minggu ini', icon: CalendarDays },
   { href: 'https://absensiswa25.blogspot.com/', label: 'Presensi Siswa', descKey: 'pintasan_presensi_desc', descFallback: 'Absensi siswa harian', icon: ClipboardCheck },
-  { to: '/galeri', label: 'Galeri', descKey: 'pintasan_galeri_desc', descFallback: 'Momen-momen kelas', icon: Images },
+  { to: '/galeri', label: 'Galeri', descKey: 'pintasan_galeri_desc', descFallback: 'Dokumentasi Kegiatan', icon: Images },
   { to: '/materi', label: 'Materi', descKey: 'pintasan_materi_desc', descFallback: 'Materi dan bank soal', icon: BookOpen },
   { to: '/tugas', label: 'Tugas', descKey: 'pintasan_tugas_desc', descFallback: 'Tugas dan deadline', icon: ListChecks },
   { to: '/prestasi', label: 'Prestasi', descKey: 'pintasan_prestasi_desc', descFallback: 'Prestasi siswa SKB 25', icon: Trophy },
-  { to: '/struktur', label: 'Struktur', descKey: 'pintasan_struktur_desc', descFallback: 'Siapa mengurus apa', icon: Network },
-  { to: '/aturan', label: 'Aturan', descKey: 'pintasan_aturan_desc', descFallback: 'Aturan kelas yang disepakati', icon: ScrollText },
-  { to: '/polling', label: 'Polling', descKey: 'pintasan_polling_desc', descFallback: 'Ikut jajak pendapat kelas', icon: BarChart3 },
+  { to: '/struktur', label: 'Struktur', descKey: 'pintasan_struktur_desc', descFallback: 'Struktur organisasi sekolah', icon: Network },
+  { to: '/aturan', label: 'Aturan', descKey: 'pintasan_aturan_desc', descFallback: 'Aturan sekolah yang disepakati', icon: ScrollText },
+  { to: '/polling', label: 'Polling', descKey: 'pintasan_polling_desc', descFallback: 'Ikut jajak pendapat siswa', icon: BarChart3 },
 ]
 
 export default function LandingPage() {
@@ -85,7 +85,7 @@ export default function LandingPage() {
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             {/* Plt. Kepala di atas (permintaan Iksan 8 Des 2026, 15:11 WIB):
                 1 kartu di atas, 3 kartu warga sekolah di bawahnya. */}
-            <div className="mx-auto mb-4 w-full max-w-xs">
+            <div className="mx-auto mb-4 w-full sm:max-w-xs">
               <button
                 type="button"
                 onClick={() => setPopup('kepala')}
@@ -165,7 +165,7 @@ export default function LandingPage() {
             <SectionHeading
               eyebrow={teks('pintasan_eyebrow', 'Jalan Pintas')}
               title={teks('pintasan_title', 'Cari cepat')}
-              description={teks('pintasan_desc', 'Semua info kelas ada halamannya sendiri, tinggal pencet.')}
+              description={teks('pintasan_desc', 'Semua info sekolah ada halamannya sendiri, tinggal pencet.')}
             />
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {PINTASAN.map((item) => {

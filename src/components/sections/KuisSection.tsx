@@ -153,7 +153,7 @@ export default function KuisSection() {
           <SectionHeading
             eyebrow="Kuis Online"
             title="Kuis dan Latihan Soal"
-            description="Kerjakan kuis dari pengurus kelas — nilai langsung keluar setelah kamu kirim jawaban. Satu kuis hanya bisa dikerjakan sekali."
+            description="Kerjakan kuis dari guru — nilai langsung keluar setelah kamu kirim jawaban. Satu kuis hanya bisa dikerjakan sekali."
           />
 
           {pesan && (
@@ -190,7 +190,7 @@ export default function KuisSection() {
                   <EmptyState
                     icon={<FileQuestion className="h-8 w-8 text-teal-700" aria-hidden />}
                     title="Belum ada kuis"
-                    description="Belum ada kuis dari pengurus kelas. Cek lagi nanti."
+                    description="Belum ada kuis dari guru. Cek lagi nanti."
                   />
                 </div>
               ) : (

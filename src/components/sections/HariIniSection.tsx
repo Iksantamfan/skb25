@@ -90,7 +90,7 @@ export default function HariIniSection() {
     <section aria-label="Hari ini">
       <SectionHeading
         eyebrow={teks('hariini_eyebrow', 'Hari Ini')}
-        title={teks('hariini_title', 'Hari Ini di Kelas')}
+        title={teks('hariini_title', 'Hari Ini di Sekolah')}
         description={teks('hariini_desc', 'Jadwal dan tugas hari ini, sekilas.')}
       />
       <div className="space-y-4">

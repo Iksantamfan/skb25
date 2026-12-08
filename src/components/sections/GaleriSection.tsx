@@ -137,7 +137,7 @@ export default function GaleriSection() {
               <figcaption className="px-5 py-4">
                 <p className="font-display text-base font-bold text-[var(--text)]">{teks('galeri_caption_judul', 'SKB 25 di lapangan basket')}</p>
                 <p className="mt-0.5 text-sm text-[var(--text-muted)]">
-                  {teks('galeri_caption_desc', 'Foto kelas pertama yang masuk ke galeri.')}
+                  {teks('galeri_caption_desc', 'Foto kegiatan pertama yang masuk ke galeri.')}
                 </p>
               </figcaption>
             </figure>
@@ -180,7 +180,7 @@ export default function GaleriSection() {
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.4 }}
                   src={aktif.url}
-                  alt={aktif.judul ?? 'Foto kelas'}
+                  alt={aktif.judul ?? 'Foto kegiatan'}
                   draggable={false}
                   className="relative mx-auto max-h-[68vh] w-full select-none object-contain"
                 />
@@ -208,7 +208,7 @@ export default function GaleriSection() {
 
               <div className="mt-3 flex items-center justify-between gap-3 px-1">
                 <p className="min-w-0 flex-1 truncate font-display text-base font-bold text-[var(--text)]">
-                  {aktif.judul?.trim() ? aktif.judul : 'Foto kelas'}
+                  {aktif.judul?.trim() ? aktif.judul : 'Foto kegiatan'}
                 </p>
                 {bisaGeser && (
                   <p className="shrink-0 text-sm font-semibold text-[var(--text-muted)]">

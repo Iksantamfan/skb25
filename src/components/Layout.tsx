@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpen,
-  Brush,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -16,10 +15,6 @@ import {
   Network,
   Settings,
   ShieldCheck,
-  Timer,
-  Users,
-  Wallet,
-  Link2,
   ScrollText,
   BarChart3,
   MessageSquareText,
@@ -53,20 +48,15 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Beranda', icon: <Home className="h-5 w-5" /> },
   { to: '/dashboard/jadwal', label: 'Jadwal', icon: <CalendarDays className="h-5 w-5" />, action: 'jadwal', seksi: 'kelas' },
-  { to: '/dashboard/piket', label: 'Piket', icon: <Brush className="h-5 w-5" />, action: 'piket', seksi: 'kelas' },
-  { to: '/dashboard/kas', label: 'Kas', icon: <Wallet className="h-5 w-5" />, action: 'kas', seksi: 'kelas' },
   { to: '/dashboard/galeri', label: 'Galeri', icon: <ImageIcon className="h-5 w-5" />, action: 'galeri', seksi: 'kelas' },
   { to: '/dashboard/struktur', label: 'Struktur', icon: <Network className="h-5 w-5" />, action: 'struktur', seksi: 'kelas' },
-  { to: '/dashboard/anggota', label: 'Anggota', icon: <Users className="h-5 w-5" />, action: 'anggota', seksi: 'kelas' },
   { to: '/dashboard/acara', label: 'Acara', icon: <CalendarClock className="h-5 w-5" />, action: 'acara', seksi: 'kelas' },
   { to: '/dashboard/prestasi', label: 'Prestasi', icon: <Trophy className="h-5 w-5" />, action: 'prestasi', seksi: 'kelas' },
   { to: '/dashboard/tugas', label: 'Tugas', icon: <ClipboardList className="h-5 w-5" />, action: 'tugas', seksi: 'belajar' },
   { to: '/dashboard/materi', label: 'Materi', icon: <BookOpen className="h-5 w-5" />, action: 'materi', seksi: 'belajar' },
-  { to: '/dashboard/ulangan', label: 'Ulangan', icon: <Timer className="h-5 w-5" />, action: 'ulangan', seksi: 'belajar' },
   { to: '/dashboard/kuis', label: 'Kuis', icon: <FileQuestion className="h-5 w-5" />, action: 'kuis', seksi: 'belajar' },
   { to: '/dashboard/pengumuman', label: 'Pengumuman', icon: <Megaphone className="h-5 w-5" />, action: 'pengumuman', seksi: 'kelola' },
   { to: '/dashboard/polling', label: 'Polling', icon: <BarChart3 className="h-5 w-5" />, action: 'polling', seksi: 'kelola' },
-  { to: '/dashboard/tautan', label: 'Tautan', icon: <Link2 className="h-5 w-5" />, action: 'tautan', seksi: 'kelola' },
   { to: '/dashboard/aturan', label: 'Aturan', icon: <ScrollText className="h-5 w-5" />, action: 'aturan', seksi: 'kelola' },
   { to: '/dashboard/kritik-saran', label: 'Kritik & Saran', icon: <MessageSquareText className="h-5 w-5" />, action: 'kritik_saran', seksi: 'kelola' },
   { to: '/dashboard/arsip', label: 'Arsip', icon: <Archive className="h-5 w-5" />, action: 'arsip', seksi: 'kelola' },
@@ -87,8 +77,6 @@ const BOTTOM_NAV: NavItem[] = [
   { to: '/dashboard', label: 'Beranda', icon: <Home className="h-5 w-5" /> },
   { to: '/dashboard/pengumuman', label: 'Pengumuman', icon: <Megaphone className="h-5 w-5" />, action: 'pengumuman' },
   { to: '/dashboard/tugas', label: 'Tugas', icon: <ClipboardList className="h-5 w-5" />, action: 'tugas' },
-  { to: '/dashboard/kas', label: 'Kas', icon: <Wallet className="h-5 w-5" />, action: 'kas' },
-  { to: '/dashboard/anggota', label: 'Anggota', icon: <Users className="h-5 w-5" />, action: 'anggota' },
 ]
 
 const PENGUMUMAN_PATH = '/dashboard/pengumuman'

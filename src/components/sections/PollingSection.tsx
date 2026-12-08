@@ -340,7 +340,7 @@ export default function PollingSection() {
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <SectionHeading
           eyebrow={teks('polling_eyebrow', 'Jajak Pendapat')}
-          title={teks('polling_title', 'Polling Kelas')}
+          title={teks('polling_title', 'Polling Sekolah')}
           description={teks(
             'polling_desc',
             'Suara kamu dihitung, tanpa perlu login. Hasil terlihat setelah kamu memilih atau setelah polling ditutup.',
@@ -358,7 +358,7 @@ export default function PollingSection() {
         {status === 'ok' && polling.length === 0 && (
           <EmptyState
             title="Belum ada polling"
-            description="Polling kelas akan muncul di sini setelah admin membuatnya."
+            description="Polling sekolah akan muncul di sini setelah admin membuatnya."
           />
         )}
         {status === 'ok' && polling.length > 0 && (

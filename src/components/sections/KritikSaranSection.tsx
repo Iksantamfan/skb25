@@ -94,9 +94,9 @@ export default function KritikSaranSection() {
   return (
     <section aria-label="Kritik dan saran" className="pt-4 sm:pt-6">
       <SectionHeading
-        eyebrow="Suara Kelas"
+        eyebrow="Suara Siswa"
         title="Kritik & Saran"
-        description="Ada yang kurang di kelas atau di website ini? Kirim kritik atau saran kamu di sini — boleh pakai nama, boleh juga anonim. Hanya admin yang bisa membacanya."
+        description="Ada yang kurang di sekolah atau di website ini? Kirim kritik atau saran kamu di sini — boleh pakai nama, boleh juga anonim. Hanya admin yang bisa membacanya."
       />
 
       {sukses && (

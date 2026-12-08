@@ -711,7 +711,7 @@ values
     'ff90eb6e-12a8-42c2-9036-546f5b70a453'
   ),
   (
-    'Iuran Kas Kelas November',
+    'Iuran Kas November',
     'Iuran kas bulan November Rp10.000 per anggota. Yang belum lunas mohon segera membayar ke bendahara (Khanza Nurul Aulia / Padma Regina Putri) paling lambat akhir bulan. Terima kasih.',
     false,
     '52b3cae0-5409-40a0-a0af-d571f2f56662'

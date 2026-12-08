@@ -137,14 +137,10 @@ create policy "aturan delete sekretaris" on public.aturan
 -- ============================================================================
 insert into public.site_settings (key, value) values
   ('hariini_eyebrow', 'Hari Ini'),
-  ('hariini_title', 'Hari Ini di Kelas'),
+  ('hariini_title', 'Hari Ini di Sekolah'),
   ('hariini_desc', 'Jadwal dan tugas hari ini, sekilas.'),
-  ('tautan_eyebrow', 'Tautan Penting'),
-  ('tautan_title', 'Tautan Penting'),
-  ('tautan_desc', 'Link penting buat anak kelas, semuanya di satu tempat.'),
-  ('aturan_eyebrow', 'Aturan Kelas'),
-  ('aturan_title', 'Aturan Kelas'),
+  ('aturan_eyebrow', 'Aturan Sekolah'),
+  ('aturan_title', 'Aturan Sekolah'),
   ('aturan_desc', 'Aturan yang disepakati bersama, dibaca dulu sebelum protes.'),
-  ('pintasan_tautan_desc', 'Link penting buat anak kelas'),
-  ('pintasan_aturan_desc', 'Aturan kelas yang disepakati')
+  ('pintasan_aturan_desc', 'Aturan sekolah yang disepakati')
 on conflict (key) do nothing;

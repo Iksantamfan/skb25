@@ -194,7 +194,7 @@ export default function PollingPage() {
       setPeringatanNotif(null)
       const hasilNotif = await kirimNotifPaksa({
         title: `Polling baru: ${judul.trim()}`,
-        body: 'Ikut jajak pendapat kelas sekarang.',
+        body: 'Ikut jajak pendapat siswa sekarang.',
         url: '/polling',
       })
       if (hasilNotif === 'gagal') {
@@ -228,7 +228,7 @@ export default function PollingPage() {
       title: !p.ditutup ? `Polling ditutup: ${p.judul}` : `Polling dibuka lagi: ${p.judul}`,
       body: !p.ditutup
         ? 'Hasil akhir bisa dilihat di halaman Polling.'
-        : 'Ikut jajak pendapat kelas sekarang.',
+        : 'Ikut jajak pendapat siswa sekarang.',
       url: '/polling',
     })
     if (hasilNotif === 'gagal') {
@@ -265,7 +265,7 @@ export default function PollingPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       <PageHeader
-        title="Polling Kelas"
+        title="Polling Sekolah"
         description="Jajak pendapat per perangkat, tanpa login. Siswa melihat hasil setelah memilih atau setelah polling ditutup."
         action={
           <Button onClick={bukaTambah}>

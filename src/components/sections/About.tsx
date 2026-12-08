@@ -49,14 +49,14 @@ export default function About() {
         <SectionHeading
           eyebrow={teks('tentang_eyebrow', 'Tentang Kami')}
           title={teks('tentang_title', 'Tentang SKB 25')}
-          description={teks('tentang_desc', 'Kenalan dulu sama SKB 25, kelas yang isinya rame dan nggak pernah sepi.')}
+          description={teks('tentang_desc', 'Sanggar Kegiatan Belajar 25 — pusat belajar Paket A, B, dan C di Jakarta.')}
         />
 
         <motion.div {...fadeUp} className="mt-6 max-w-2xl">
           <p className="text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
             {teks(
               'tentang_paragraf_1',
-              'Kami SKB 25, satu kelas dengan karakter masing-masing. Ada yang rajin, ada yang hobi tidur di kelas, semuanya ada di sini. Website ini arsip kita sendiri, tempat nyimpen pengumuman, jadwal, dan semua momen yang bikin kita ketawa bareng.',
+              'SKB 25 adalah Sanggar Kegiatan Belajar di Jakarta untuk Paket A (setara SD), Paket B (setara SMP), dan Paket C (setara SMA). Website ini tempat pengumuman, jadwal pelajaran, galeri, dan prestasi siswa.',
             )}
           </p>
           {namaKepala ? (
@@ -75,7 +75,7 @@ export default function About() {
         </motion.div>
 
         {/* Plt. Kepala di atas (permintaan Iksan 8 Des 2026, 15:11 WIB). */}
-        <motion.div {...fadeUp} className="mx-auto mt-8 w-full max-w-xs">
+        <motion.div {...fadeUp} className="mx-auto mt-8 w-full sm:max-w-xs">
           <button
             type="button"
             onClick={() => setPopup('kepala')}

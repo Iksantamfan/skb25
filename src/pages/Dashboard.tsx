@@ -13,7 +13,6 @@ import {
   Megaphone,
   Shield,
   Users,
-  Wallet,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useSiteSettings } from '../lib/useSiteSettings'
@@ -22,7 +21,6 @@ import { hariMingguWIB, jamMenitWIB, selisihHariWIB } from '../lib/waktu'
 import type {
   Acara,
   JadwalPelajaran,
-  KasTransaksi,
   Pengumuman,
   Tugas,
 } from '../lib/types'
@@ -34,7 +32,6 @@ import {
   LoadingSpinner,
   NotConfigured,
 } from '../components/ui'
-import TargetKasProgress from '../components/TargetKasProgress'
 import { labelPaketKelas, usePaketKelas } from '../lib/paket'
 import PemilihPaketKelas from '../components/PemilihPaketKelas'
 import { kirimNotifTes } from '../lib/push'
@@ -49,14 +46,6 @@ import {
 type SectionStatus = 'loading' | 'ok' | 'empty' | 'error'
 
 const HARI_NAMA = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
-
-function formatRupiah(n: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(n)
-}
 
 function formatTanggal(iso: string): string {
   return new Intl.DateTimeFormat('id-ID', {
@@ -232,8 +221,6 @@ export default function DashboardPage() {
   const [acaraStatus, setAcaraStatus] = useState<SectionStatus>('loading')
   const [tugas, setTugas] = useState<Tugas[]>([])
   const [tugasStatus, setTugasStatus] = useState<SectionStatus>('loading')
-  const [kas, setKas] = useState({ saldo: 0, masukBulanIni: 0, keluarBulanIni: 0 })
-  const [kasStatus, setKasStatus] = useState<SectionStatus>('loading')
   const [statKunci, setStatKunci] = useState<KunciStatistik | null>(null)
   const [namaSapaan, setNamaSapaan] = useState<string | null>(null)
 
@@ -313,38 +300,6 @@ export default function DashboardPage() {
         }
       })
 
-    // Ringkasan kas: saldo semua waktu, masuk dan keluar bulan ini.
-    supabase
-      .from('kas_transaksi')
-      .select('jenis, jumlah, tanggal')
-      .limit(1000)
-      .then(({ data, error }) => {
-        if (!alive) return
-        if (error) {
-          setKasStatus(isMissingTable(error) ? 'empty' : 'error')
-          return
-        }
-        const rows = (data ?? []) as KasTransaksi[]
-        if (rows.length === 0) {
-          setKasStatus('empty')
-          return
-        }
-        const bulanIni = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-        let saldo = 0
-        let masukBulanIni = 0
-        let keluarBulanIni = 0
-        for (const row of rows) {
-          const masuk = row.jenis === 'masuk'
-          saldo += masuk ? row.jumlah : -row.jumlah
-          if (row.tanggal.startsWith(bulanIni)) {
-            if (masuk) masukBulanIni += row.jumlah
-            else keluarBulanIni += row.jumlah
-          }
-        }
-        setKas({ saldo, masukBulanIni, keluarBulanIni })
-        setKasStatus('ok')
-      })
-
     // Ringkasan statistik untuk kartu tautan ke /dashboard/statistik.
     muatStatistik().then((d) => {
       if (alive && d) setStatKunci(ringkasanKunci(d))
@@ -398,12 +353,6 @@ export default function DashboardPage() {
   const nama = namaTampil ? `, ${namaTampil}` : ''
 
   const sisaHariAcara = acara ? selisihHariWIB(acara.tanggal_mulai) : null
-
-  const bulanIniNama = new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    month: 'long',
-    year: 'numeric',
-  }).format(now)
 
   return (
     <div className="flex flex-col gap-5">
@@ -507,8 +456,6 @@ export default function DashboardPage() {
         <StatistikPopup jenis={popup} onClose={() => setPopup(null)} />
       </Card>
 
-      <TargetKasProgress />
-
       {statKunci && (
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -516,7 +463,7 @@ export default function DashboardPage() {
               <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-100 text-[var(--teal)] shadow-sm ring-1 ring-white/70">
                 <ChartColumn className="h-4 w-4" />
               </span>
-              Statistik kelas
+              Statistik sekolah
             </h2>
             <Link
               to="/dashboard/statistik"
@@ -534,15 +481,6 @@ export default function DashboardPage() {
                 {statKunci.persenTugas}%
               </p>
               <p className="text-xs text-[var(--text-muted)]">rata-rata</p>
-            </div>
-            <div className="rounded-xl border border-white/60 bg-[var(--surface-muted)] p-3">
-              <p className="flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)]">
-                <Wallet className="h-3.5 w-3.5" /> Kas terkumpul
-              </p>
-              <p className="mt-0.5 font-display text-xl font-extrabold text-[var(--teal)] md:text-2xl">
-                {formatRupiah(statKunci.kasTerkumpulBulanIni)}
-              </p>
-              <p className="text-xs text-[var(--text-muted)]">bulan ini</p>
             </div>
             <div className="rounded-xl border border-white/60 bg-[var(--surface-muted)] p-3">
               <p className="flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)]">
@@ -700,45 +638,6 @@ export default function DashboardPage() {
               )
             })}
           </ul>
-        </Section>
-
-        <Section
-          title="Ringkasan kas"
-          icon={<Wallet className="h-4 w-4" />}
-          to="/dashboard/kas"
-          status={kasStatus}
-          tone="emerald"
-          emptyTitle="Belum ada transaksi kas"
-          emptyDescription="Transaksi kas kelas akan muncul di sini setelah bendahara mencatatnya."
-        >
-          <div className="flex flex-col gap-3">
-            <div>
-              <p className="text-xs font-semibold text-[var(--text-muted)]">
-                Saldo kas
-              </p>
-              <p className="font-display text-2xl font-extrabold text-[var(--teal)] ">
-                {formatRupiah(kas.saldo)}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-white/60 bg-[var(--surface-muted)] p-3">
-                <p className="text-sm text-[var(--text-muted)]">
-                  Masuk ({bulanIniNama})
-                </p>
-                <p className="mt-0.5 text-sm font-bold">
-                  {formatRupiah(kas.masukBulanIni)}
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/60 bg-[var(--surface-muted)] p-3">
-                <p className="text-sm text-[var(--text-muted)]">
-                  Keluar ({bulanIniNama})
-                </p>
-                <p className="mt-0.5 text-sm font-bold">
-                  {formatRupiah(kas.keluarBulanIni)}
-                </p>
-              </div>
-            </div>
-          </div>
         </Section>
 
         {bolehTesNotifikasi && <TesNotifikasiCard />}

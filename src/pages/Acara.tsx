@@ -234,8 +234,8 @@ export default function AcaraPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       <PageHeader
-        title="Acara Kelas"
-        description="Kegiatan kelas di luar jadwal pelajaran — rapat, lomba, kunjungan, dan lainnya."
+        title="Acara Sekolah"
+        description="Kegiatan sekolah di luar jadwal pelajaran — rapat, lomba, kunjungan, dan lainnya."
         action={
           bolehUbah ? (
             <Button variant="primary" onClick={bukaTambah}>
@@ -270,7 +270,7 @@ export default function AcaraPage() {
           <EmptyState
             icon={<CalendarClock className="h-8 w-8 text-[var(--teal)]" aria-hidden="true" />}
             title="Belum ada acara"
-            description="Acara kelas akan muncul di sini setelah pengurus kelas menambahkannya."
+            description="Acara sekolah akan muncul di sini setelah pengurus menambahkannya."
             action={bolehUbah ? <Button onClick={bukaTambah}>Tambah acara pertama</Button> : undefined}
           />
         </div>

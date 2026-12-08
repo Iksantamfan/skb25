@@ -45,14 +45,15 @@ export const ALL_PERAN_AKUN: PeranAkun[] = [
 // Matriks izin (v10.25, keputusan Iksan 2026-11-21; v10.55 tambah
 // wakil_ketua + tim_media, keputusan Iksan 2026-11-26). Admin bisa semua.
 // Ketua sama seperti sekretaris (jadwal, tugas, pengumuman, materi +
-// arsip/restore untuk jenis itu); keduanya TIDAK bisa mengelola kas,
-// anggota, atau peran. PENGECUALIAN v10.29: kelompok presentasi hanya
+// arsip/restore untuk jenis itu); keduanya TIDAK bisa mengelola peran.
+// PENGECUALIAN v10.29: kelompok presentasi hanya
 // sekretaris (RLS kelompok_presentasi sekretaris saja) — ketua tidak
 // mendapat aksi 'kelompok_presentasi', supaya form-nya tidak muncul
-// lalu gagal 403 saat disimpan. Bendahara hanya kas. Siswa biasa tidak
+// lalu gagal 403 saat disimpan. Bendahara tidak punya izin lagi
+// (kas dihapus 8 Des 2026). Siswa biasa tidak
 // bisa masuk dashboard sama sekali. Izin lama yang tidak disentuh
-// keputusan itu dipertahankan (ketua: piket/ulangan/struktur;
-// sekretaris: tautan/aturan/polling).
+// keputusan itu dipertahankan (ketua: struktur;
+// sekretaris: aturan/polling).
 // v10.55: WAKIL KETUA = daftar izin ketua yang SAMA PERSIS (bukan
 // sekretaris — tanpa kelompok_presentasi/tautan/aturan/polling/galeri).
 // TIM MEDIA = hanya 'galeri' (tambah/hapus foto galeri + upload bucket
@@ -63,14 +64,9 @@ const ROLE_PERMISSIONS: Record<Role, string[]> = {
     'jadwal',
     'materi',
     'tugas',
-    'anggota',
-    'piket',
-    'kas',
-    'ulangan',
     'struktur',
     'galeri',
     'admin',
-    'tautan',
     'aturan',
     'polling',
     'kritik_saran',
@@ -88,8 +84,6 @@ const ROLE_PERMISSIONS: Record<Role, string[]> = {
     'tugas',
     'materi',
     'arsip',
-    'piket',
-    'ulangan',
     'struktur',
     'acara',
     'prestasi',
@@ -105,8 +99,6 @@ const ROLE_PERMISSIONS: Record<Role, string[]> = {
     'tugas',
     'materi',
     'arsip',
-    'piket',
-    'ulangan',
     'struktur',
     'acara',
     'prestasi',
@@ -118,7 +110,6 @@ const ROLE_PERMISSIONS: Record<Role, string[]> = {
     'materi',
     'pengumuman',
     'arsip',
-    'tautan',
     'aturan',
     'polling',
     'kelompok_presentasi',
@@ -132,16 +123,16 @@ const ROLE_PERMISSIONS: Record<Role, string[]> = {
     // v10.37: kuis online — ketua/sekretaris sama seperti tugas/materi.
     'kuis',
   ],
-  bendahara: ['kas'],
+  bendahara: [],
   // v10.55: Tim Media = hanya galeri (keputusan Iksan 2026-11-26).
   tim_media: ['galeri'],
   anggota: [],
   // v10.40: Guru (via user_roles, bukan profiles — migrasi 046).
-  // Bisa bantu materi/kuis/acara/ulangan. BUKAN admin: tanpa kas,
-  // anggota, pengaturan, tautan, aturan, polling, kelompok_presentasi,
+  // Bisa bantu materi/kuis/acara/prestasi. BUKAN admin: tanpa
+  // pengaturan, aturan, polling, kelompok_presentasi,
   // galeri, pengumuman (draft pengumuman Guru butuh persetujuan
   // pengurus/admin dulu — Fase 4).
-  guru: ['materi', 'kuis', 'acara', 'prestasi', 'ulangan'],
+  guru: ['materi', 'kuis', 'acara', 'prestasi'],
 }
 
 export function can(roles: string[], action: string): boolean {

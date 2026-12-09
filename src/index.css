@@ -98,19 +98,21 @@ body {
 }
 
 /* Latar foto gerbang sekolah, blur — permintaan Pak Fariz (9 Des 2026).
-   Lapisan fixed di belakang konten (z-index -1); overlay putih menjaga
-   teks tetap terbaca. Scale 1.08 supaya tepi blur tidak bocor. */
+   Lapisan fixed di belakang konten (z-index 0); overlay putih menjaga
+   teks tetap terbaca. Scale 1.08 supaya tepi blur tidak bocor.
+   Blur dikurangi 16px -> 8px + overlay 0.72 -> 0.60 (9 Des 21:45 WIB)
+   supaya gambarnya sedikit lebih kelihatan. */
 .latar-sekolah {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)),
+    linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)),
     url('/bg-sekolah.jpg');
   background-size: cover;
   background-position: center;
-  filter: blur(16px);
+  filter: blur(8px);
   transform: scale(1.08);
 }
 

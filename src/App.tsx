@@ -13,6 +13,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import IntroSplash, { INTRO_KUNCI_SESI } from './components/IntroSplash'
 import SmoothScroll from './components/SmoothScroll'
+import MarsPlayer from './components/MarsPlayer'
 import { EmptyState, LoadingSpinner } from './components/ui'
 import { can } from './lib/roles'
 import LandingPage from './pages/Landing'
@@ -348,6 +349,7 @@ function Shell() {
       {/* Latar foto gerbang sekolah, blur — permintaan Pak Fariz (9 Des 2026).
           Satu lapisan global untuk semua rute (publik + dashboard). */}
       <div aria-hidden="true" className="latar-sekolah" />
+      <MarsPlayer />
       {tampilIntro && <IntroSplash onSelesai={() => setTampilIntro(false)} />}
       <AnimatedRoutes />
     </>

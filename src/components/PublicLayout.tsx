@@ -267,7 +267,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   const menuActive = !BAR_ITEMS.some((item) => item.to !== undefined && isActive(item.to))
 
   return (
-    <div className="cetak-latar relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="cetak-latar relative min-h-screen text-[var(--text)]">
       <TouchEffects muted={muted} />
 
       <div className="relative z-10">

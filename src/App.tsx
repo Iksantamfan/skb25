@@ -114,6 +114,7 @@ function AnimatedRoutes() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -12 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
+        style={{ position: 'relative', zIndex: 1 }}
       >
         <Routes location={location}>
           <Route path="/" element={<LandingPage />} />
@@ -344,6 +345,9 @@ function Shell() {
   })
   return (
     <>
+      {/* Latar foto gerbang sekolah, blur — permintaan Pak Fariz (9 Des 2026).
+          Satu lapisan global untuk semua rute (publik + dashboard). */}
+      <div aria-hidden="true" className="latar-sekolah" />
       {tampilIntro && <IntroSplash onSelesai={() => setTampilIntro(false)} />}
       <AnimatedRoutes />
     </>

@@ -314,8 +314,8 @@ export default function Layout({ children }: { children: ReactNode }) {
   )
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      {/* Latar putih polos — animasi blob dihapus atas permintaan sekolah (8 Des 2026). */}
+    <div className="relative min-h-screen text-[var(--text)]">
+      {/* Sidebar PC dan tablet, bisa dilipat */}
 
       {/* Sidebar PC dan tablet, bisa dilipat */}
       <aside

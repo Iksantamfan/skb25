@@ -97,6 +97,23 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Latar foto gerbang sekolah, blur — permintaan Pak Fariz (9 Des 2026).
+   Lapisan fixed di belakang konten (z-index -1); overlay putih menjaga
+   teks tetap terbaca. Scale 1.08 supaya tepi blur tidak bocor. */
+.latar-sekolah {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)),
+    url('/bg-sekolah.jpg');
+  background-size: cover;
+  background-position: center;
+  filter: blur(16px);
+  transform: scale(1.08);
+}
+
 h1,
 h2,
 h3 {
@@ -290,6 +307,11 @@ section[id] {
 @media print {
   :root {
     color-scheme: light;
+  }
+
+  /* Latar foto tidak ikut tercetak. */
+  .latar-sekolah {
+    display: none !important;
   }
 
   body.cetak-jadwal {

@@ -126,7 +126,7 @@ export default function LayarPage() {
   const menitSekarang = jamWIB * 60 + menitWIB
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] px-4 py-6 text-[var(--text)] sm:px-8">
+    <div className="min-h-screen px-4 py-6 text-[var(--text)] sm:px-8">
       <div className="mx-auto max-w-5xl">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>

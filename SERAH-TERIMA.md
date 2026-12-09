@@ -90,9 +90,12 @@ VITE_SUPABASE_ANON_KEY=<kunci anon — diminta kepada Iksan>
   kelas) — Galeri dan intro pembuka ikut memakai foto yang sama.
   Mohon diputuskan apakah foto ini dipertahankan atau dikembalikan.
 - HTTPS dan instalasi PWA menunggu sertifikat GitHub selesai.
-- Domain masih berada di akun IDwebhost Iksan — apabila Iksan sudah
-  pindah sekolah, domain perlu dipindahkan ke akun sekolah sebelum
-  masa aktifnya berakhir.
+- Domain masih berada di akun IDwebhost Iksan — diputuskan 9 Desember 2026:
+  akun IDwebhost tersebut diserahkan sekalian kepada Bapak (akun hanya
+  berisi domain ini; pembayaran terakhir memakai QRIS sekali bayar,
+  jadi tidak ada tagihan otomatis). Mohon ganti password akun setelah
+  masuk. Perpanjangan tahunan berikutnya menjadi tanggung jawab
+  pemegang akun.
 
 ## Berkas Rujukan
 
